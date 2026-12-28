@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Cuisson</title>
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <p id="panne" class="alerte" role="alert" hidden></p>
+  <button id="reessayer" type="button" hidden>Réessayer</button>
+  <div id="outil" hidden>
+    <h2>Objet à cuire</h2>
+    <button id="objet" class="choix-objet" type="button"></button>
+    <div class="deux">
+      <div><label for="quantite">Quantité</label><input id="quantite" type="number" inputmode="numeric" min="1" max="9999"></div>
+      <div><label for="nombre">Appareils</label><input id="nombre" type="number" inputmode="numeric" min="1" max="99"></div>
+    </div>
+
+    <h2 id="titre-appareils">Appareil</h2>
+    <div id="appareils" role="group" aria-labelledby="titre-appareils"></div>
+
+    <section id="resultat" class="carte" role="status">
+      <span class="discret">Durée réelle</span>
+      <strong id="duree"></strong>
+      <div id="conseil"></div>
+      <ul id="repartition"></ul>
+    </section>
+    <p id="remarque" class="discret"></p>
+
+    <div id="combustibles">
+      <h2>Comparer les combustibles</h2>
+      <p class="discret">Cochez ceux que vous avez. Le conseil est celui qui brûle le moins pour rien.</p>
+      <ul id="liste"></ul>
+    </div>
+  </div>
+  <p class="discret">Minecraft Java <span id="version"></span></p>
+</main>
+
+<dialog id="choisir" aria-labelledby="titre-choisir">
+  <div class="tete-dialogue">
+    <h2 id="titre-choisir">Choisir un objet</h2>
+    <button id="fermer" type="button">Fermer</button>
+    <label for="recherche">Rechercher un objet ou son résultat</label>
+    <input id="recherche" type="search" autocomplete="off">
+    <p id="trouves" class="discret" role="status"></p>
+  </div>
+  <ul id="objets"></ul>
+</dialog>
+<script src="donnees.js"></script>
+<script src="calcul.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

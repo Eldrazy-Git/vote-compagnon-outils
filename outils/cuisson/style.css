@@ -1,0 +1,45 @@
+[hidden] { display: none !important; }
+main { max-width: 640px; margin: 0 auto; padding: 16px; }
+h2 { font-size: 18px; margin: 24px 0 8px; }
+main h2:first-child { margin-top: 0; }
+p { margin: 0 0 12px; }
+label { display: block; margin: 0 0 4px; font-weight: 700; }
+.discret, small { color: var(--discret); font-size: 15px; }
+.carte { background: var(--carte); border-radius: 16px; padding: 12px; }
+button, input { width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: var(--relief); color: var(--texte); font: inherit; }
+button { padding: 8px 12px; font-weight: 700; }
+input { padding: 0 12px; border: 1px solid var(--ligne); }
+.alerte { padding: 12px; border: 2px solid var(--erreur, #e07a6a); border-radius: 12px; font-weight: 700; }
+.vignette, .vignette img { display: block; width: 48px; height: 48px; }
+.vignette img { object-fit: contain; }
+
+.choix-objet { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: center; text-align: left; overflow-wrap: anywhere; }
+.choix-objet small { display: block; font-weight: 400; }
+.deux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+#appareils { display: grid; grid-template-columns: repeat(auto-fit, minmax(8em, 1fr)); gap: 8px; }
+#appareils .choix-objet { height: 100%; }
+#appareils [aria-pressed=true] { background: var(--accent); color: var(--sur-accent); }
+#appareils [aria-pressed=true] small { color: inherit; }
+
+#resultat { margin: 24px 0 8px; }
+#duree { display: block; font-size: 24px; line-height: 1.2; }
+#conseil:not(:empty) { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--ligne); }
+#conseil strong, #conseil small { display: block; }
+#repartition { margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid var(--ligne); list-style: none; }
+
+#liste, #objets { margin: 0 0 12px; padding: 0; list-style: none; }
+#liste li { margin-bottom: 8px; }
+#liste label { display: grid; grid-template-columns: 24px 48px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 48px; margin: 0; }
+#liste input { width: 24px; height: 24px; min-height: 0; margin: 0; }
+#liste small { display: block; font-weight: 400; }
+#liste .absent span { color: var(--discret); }
+summary { display: list-item; min-height: 48px; padding: 12px 0 0; color: var(--discret); font-size: 15px; cursor: pointer; }
+details p { margin: 4px 0 0; font-size: 15px; }
+
+dialog { width: 100%; max-width: 640px; height: 100%; max-height: 100%; margin: auto; padding: 0; border: 0; background: var(--fond); color: var(--texte); }
+.tete-dialogue { padding: 16px 16px 0; }
+.tete-dialogue h2 { margin-top: 0; }
+.tete-dialogue label { margin-top: 12px; }
+.tete-dialogue p { margin: 8px 0; }
+#objets { padding: 0 16px 16px; }
+#objets li { margin-bottom: 8px; }

@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "id": "cuisson",
+  "nom": "Cuisson",
+  "version": "1.0.0",
+  "auteur": "MC - Vote Compagnon",
+  "description": "Combustible et durée pour cuire vos objets, avec un ou plusieurs fours.",
+  "icone": "icone.png",
+  "api": 1,
+  "publie": false,
+  "internet": []
+}
