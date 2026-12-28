@@ -19,6 +19,12 @@
       "description": "Ouvre les outils dans le navigateur (http://localhost:8000), avec un faux catalogue.",
       "commande": "python scripts/outils.py servir",
       "dossier": "."
+    },
+    {
+      "nom": "Essayer avec le vrai catalogue",
+      "description": "Ouvre les outils dans le navigateur (http://127.0.0.1:8001), avec les objets, images et recettes d'alambic et de cuisson de l'application.",
+      "commande": "python scripts/essai_complet.py 8001",
+      "dossier": "."
     }
   ],
   "outils_lies": [],
