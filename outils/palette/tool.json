@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "id": "palette",
+  "nom": "Palette de blocs et cuir",
+  "version": "1.0.0",
+  "auteur": "MC - Vote Compagnon",
+  "description": "Blocs de couleurs proches, palettes, dégradés, et mélanges de teintures pour le cuir.",
+  "icone": "icone.png",
+  "api": 1,
+  "publie": false,
+  "internet": []
+}

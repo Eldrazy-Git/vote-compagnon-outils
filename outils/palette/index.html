@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Palette de blocs et cuir</title>
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="onglets" role="group" aria-label="Partie de l'outil">
+    <button id="onglet-blocs" type="button">Blocs</button>
+    <button id="onglet-cuir" type="button">Cuir</button>
+  </div>
+
+  <section id="blocs">
+    <div id="chargement" class="carte" role="status">
+      <strong id="avancement">Lecture des couleurs…</strong>
+      <progress id="barre" max="1" value="0"></progress>
+      <span class="discret">Les images du catalogue sont mesurées une seule fois, puis gardées en mémoire.</span>
+    </div>
+    <p id="panne" class="alerte" role="alert" hidden></p>
+    <button id="reessayer" type="button" hidden>Réessayer</button>
+
+    <div id="outil-blocs" hidden>
+      <div class="onglets" role="group" aria-label="Point de départ">
+        <button id="par-couleur" type="button">Une couleur</button>
+        <button id="par-bloc" type="button">Un bloc</button>
+      </div>
+      <div id="reglage-blocs" class="carte"></div>
+      <button id="bloc-depart" class="choix-bloc" type="button"></button>
+      <label class="case"><input id="tous" type="checkbox"> <span>Inclure aussi les blocs qui ne sont pas des cubes pleins (dalles, escaliers, plantes…)</span></label>
+
+      <h2>Blocs proches</h2>
+      <p class="discret">Touchez un bloc pour en faire le point de départ.</p>
+      <ul id="proches" class="grille"></ul>
+      <button id="plus" type="button">Voir plus de blocs</button>
+
+      <h2>Palettes assorties</h2>
+      <div id="palettes"></div>
+
+      <h2>Dégradé entre deux blocs</h2>
+      <div class="deux">
+        <button id="degrade-a" class="choix-bloc" type="button"></button>
+        <button id="degrade-b" class="choix-bloc" type="button"></button>
+      </div>
+      <label for="nombre">Nombre de blocs</label>
+      <select id="nombre"></select>
+      <ol id="degrade" class="grille"></ol>
+      <p id="note-degrade" class="discret"></p>
+      <p class="discret">Chaque couleur est la moyenne de l'image du bloc. Deux blocs de même couleur peuvent donc avoir un dessin très différent.</p>
+    </div>
+  </section>
+
+  <section id="cuir" hidden>
+    <h2>Couleur voulue</h2>
+    <div id="reglage-cuir" class="carte"></div>
+    <h2>Mélange le plus proche</h2>
+    <p id="calcul" class="discret" role="status"></p>
+    <div id="resultat-cuir">
+      <div class="deux">
+        <div class="teinte"><span id="voulue"></span><strong>Voulue</strong><span id="voulue-code"></span></div>
+        <div class="teinte"><span id="obtenue"></span><strong>Obtenue</strong><span id="obtenue-code"></span></div>
+      </div>
+      <p id="qualite"></p>
+      <ul id="colorants" class="carte"></ul>
+      <p class="discret">Placez l'objet en cuir et toutes ces teintures ensemble dans l'établi, en une seule fois. L'objet ne doit jamais avoir été teint : sinon, l'ancienne couleur se mélange aux nouvelles. Un chaudron d'eau enlève la teinture.</p>
+    </div>
+  </section>
+  <p class="discret">Minecraft Java <span id="version"></span></p>
+</main>
+
+<dialog id="choisir" aria-labelledby="titre-choisir">
+  <div class="tete-dialogue">
+    <h2 id="titre-choisir">Choisir un bloc</h2>
+    <button id="fermer" type="button">Fermer</button>
+    <label for="recherche">Rechercher</label>
+    <input id="recherche" type="search" autocomplete="off">
+    <p id="trouves" class="discret" role="status"></p>
+  </div>
+  <ul id="liste-blocs"></ul>
+</dialog>
+<script src="donnees.js"></script>
+<script src="calcul.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
