@@ -8,6 +8,7 @@ Lit ../vote-compagnon sans rien y modifier. « clair » : essai avec un thème c
 import functools, http.server, json, re, sys
 from urllib.parse import urlsplit
 
+sys.dont_write_bytecode = True   # pas de dossier __pycache__ dans le projet
 import outils
 
 APPLI = outils.RACINE.parent / "vote-compagnon" / "app" / "src" / "main"
