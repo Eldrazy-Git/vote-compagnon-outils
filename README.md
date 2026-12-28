@@ -54,6 +54,8 @@ Les variantes d'un item ont un `id` avec un point : `potion.swiftness`, `enchant
 
 Les recettes de l'établi viennent en premier. Celles dont le résultat dépend de l'objet (teinture, réparation, feux d'artifice, motifs d'armure…) sont absentes.
 
+`langue` vaut `fr` ou `en`. Pour afficher les noms dans cette langue et ouvrir la fiche d'un objet au toucher, copiez `fiche.js` et `fiche.css` d'un outil existant (mode d'emploi en haut de `fiche.js`).
+
 `localStorage` fonctionne. Il est propre à chaque outil et effacé à la désinstallation.
 
 ## Ce qui est refusé

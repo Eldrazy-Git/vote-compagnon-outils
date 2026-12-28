@@ -56,3 +56,6 @@ const EFFETS = {
   oozing: [["Viscosité", 3600, 0]],
   infested: [["Infestation", 3600, 0]],
 };
+
+/* Nom anglais de chaque effet. */
+const ANGLAIS = {"Vision nocturne": "Night Vision", "Invisibilité": "Invisibility", "Sauts améliorés": "Jump Boost", "Résistance au feu": "Fire Resistance", "Rapidité": "Speed", "Lenteur": "Slowness", "Résistance": "Resistance", "Respiration aquatique": "Water Breathing", "Soin instantané": "Instant Health", "Dégâts instantanés": "Instant Damage", "Poison": "Poison", "Régénération": "Regeneration", "Force": "Strength", "Faiblesse": "Weakness", "Chance": "Luck", "Chute lente": "Slow Falling", "Souffle": "Wind Charged", "Tissage": "Weaving", "Viscosité": "Oozing", "Infestation": "Infested"};

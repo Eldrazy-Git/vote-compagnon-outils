@@ -65,6 +65,7 @@ function afficherMinerai() {
   $('choix').value = m.id;
   $('image').textContent = '';
   $('image').appendChild(vignette(m.bloc));
+  Catalogue.lier($('image'), m.bloc);
   $('bloc-zone').hidden = m.zones.length < 2;
   $('zone').textContent = '';
   m.zones.forEach((x, i) => {
@@ -171,6 +172,7 @@ function afficherHauteur() {
     t.appendChild(b);
     li.appendChild(v);
     li.appendChild(t);
+    Catalogue.lier(li, x.minerai.bloc);
     $('classement').appendChild(li);
   });
   noter();
@@ -187,28 +189,35 @@ function onglet(nom) {
   noter();
   if (nom === 'minerai') afficherMinerai(); else afficherHauteur();
 }
-['surface', 'nether'].forEach((monde) => {
-  const g = document.createElement('optgroup');
-  g.label = monde === 'surface' ? 'Surface' : 'Nether';
-  MINERAIS.filter((m) => m.monde === monde).forEach((m) => { const o = creer('option', '', m.nom); o.value = m.id; g.appendChild(o); });
-  $('choix').appendChild(g);
-  $(monde).onclick = () => { etat.monde = monde; afficherHauteur(); };
+function demarrer() {
+  ['surface', 'nether'].forEach((monde) => {
+    const g = document.createElement('optgroup');
+    g.label = monde === 'surface' ? 'Surface' : 'Nether';
+    MINERAIS.filter((m) => m.monde === monde).forEach((m) => { const o = creer('option', '', m.nom); o.value = m.id; g.appendChild(o); });
+    $('choix').appendChild(g);
+    $(monde).onclick = () => { etat.monde = monde; afficherHauteur(); };
+  });
+  $('onglet-minerai').onclick = () => onglet('minerai');
+  $('onglet-hauteur').onclick = () => onglet('hauteur');
+  $('choix').onchange = () => { etat.minerai = $('choix').value; etat.zone = 0; noter(); afficherMinerai(); };
+  $('zone').onchange = () => { etat.zone = Number($('zone').value); noter(); afficherMinerai(); };
+  $('lecture').oninput = () => lireA(Number($('lecture').value));
+  $('curseur-y').oninput = () => { etat.y = Number($('curseur-y').value); afficherHauteur(); };
+  // Champ de texte : certains claviers numériques n'ont pas le signe moins
+  $('y').oninput = () => {
+    const t = $('y').value.trim().replace('\u2212', '-'), n = Number(t), monde = MONDES[etat.monde], bon = /^-?\d+$/.test(t) && n >= monde.bas && n <= monde.haut;
+    $('y').setAttribute('aria-invalid', String(!bon));
+    if (bon) { etat.y = n; afficherHauteur(); }
+  };
+  $('y').onblur = () => { $('y').value = etat.y; $('y').setAttribute('aria-invalid', 'false'); };
+  $('biome').onchange = () => { etat.biome = $('biome').value; afficherHauteur(); };
+  let largeur = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== largeur) { largeur = innerWidth; if (etat.onglet === 'minerai') afficherMinerai(); } });
+  $('version').textContent = VERSION_JEU;
+  onglet(etat.onglet === 'hauteur' ? 'hauteur' : 'minerai');
+}
+// Le catalogue ne sert qu'aux noms anglais et aux fiches : sans lui, l'outil marche quand même
+Catalogue.items().catch(() => {}).then(() => {
+  if (Catalogue.anglais()) MINERAIS.forEach((m) => { m.nom = Catalogue.nom(m.bloc, m.nom); });
+  demarrer();
 });
-$('onglet-minerai').onclick = () => onglet('minerai');
-$('onglet-hauteur').onclick = () => onglet('hauteur');
-$('choix').onchange = () => { etat.minerai = $('choix').value; etat.zone = 0; noter(); afficherMinerai(); };
-$('zone').onchange = () => { etat.zone = Number($('zone').value); noter(); afficherMinerai(); };
-$('lecture').oninput = () => lireA(Number($('lecture').value));
-$('curseur-y').oninput = () => { etat.y = Number($('curseur-y').value); afficherHauteur(); };
-// Champ de texte : certains claviers numériques n'ont pas le signe moins
-$('y').oninput = () => {
-  const t = $('y').value.trim().replace('\u2212', '-'), n = Number(t), monde = MONDES[etat.monde], bon = /^-?\d+$/.test(t) && n >= monde.bas && n <= monde.haut;
-  $('y').setAttribute('aria-invalid', String(!bon));
-  if (bon) { etat.y = n; afficherHauteur(); }
-};
-$('y').onblur = () => { $('y').value = etat.y; $('y').setAttribute('aria-invalid', 'false'); };
-$('biome').onchange = () => { etat.biome = $('biome').value; afficherHauteur(); };
-let largeur = innerWidth;
-addEventListener('resize', () => { if (innerWidth !== largeur) { largeur = innerWidth; if (etat.onglet === 'minerai') afficherMinerai(); } });
-$('version').textContent = VERSION_JEU;
-onglet(etat.onglet === 'hauteur' ? 'hauteur' : 'minerai');

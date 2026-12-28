@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Comme « outils.py servir », mais avec le vrai catalogue de l'application (recettes de cuisson et d'alambic seulement).
+"""Comme « outils.py servir », mais avec le vrai catalogue de l'application.
 
-  python scripts/essai_complet.py [port] [clair]
+  python scripts/essai_complet.py [port] [clair] [anglais]
 
-Lit ../vote-compagnon sans rien y modifier. « clair » : essai avec un thème clair.
+Lit ../vote-compagnon sans rien y modifier. « clair » : essai avec un thème clair. « anglais » : comme si le catalogue était en anglais.
 """
 import functools, http.server, json, re, sys
 from urllib.parse import urlsplit
@@ -54,6 +54,19 @@ def recette(j):
     if sorte in CUISSONS:
         grille[0] = ingredient(j["ingredient"])
         return {"type": CUISSONS[sorte], "libre": False, "quantite": j["result"].get("count", 1), "grille": grille}
+    if sorte == "crafting_shaped":
+        for y, ligne in enumerate(j["pattern"]):
+            for x, c in enumerate(ligne):
+                if c != " ":
+                    grille[y * 3 + x] = ingredient(j["key"][c])
+        return {"type": "table", "libre": False, "quantite": j["result"].get("count", 1), "grille": grille}
+    if sorte == "crafting_shapeless":
+        for i, v in enumerate(j["ingredients"]):
+            grille[i] = ingredient(v)
+        return {"type": "table", "libre": True, "quantite": j["result"].get("count", 1), "grille": grille}
+    if sorte == "stonecutting":
+        grille[0] = ingredient(j["ingredient"])
+        return {"type": "tailleur_de_pierre", "libre": False, "quantite": j["result"].get("count", 1), "grille": grille}
     return None
 
 
@@ -73,12 +86,15 @@ def catalogue():
 def main():
     arguments = sys.argv[1:]
     clair = "clair" in arguments
+    anglais = "anglais" in arguments
     port = int(next((a for a in arguments if a.isdigit()), 8000))
     if not COMMUN.is_dir():
         sys.exit(f"Application introuvable : {COMMUN}")
     print("Lecture du catalogue…", flush=True)
     items, recettes, icones = catalogue()
     fixes = {"/catalogue/items.json": items, "/catalogue/recettes.json": recettes}
+    if anglais:
+        fixes["/catalogue/infos.json"] = {"api": 1, "minecraft": "26.3", "langue": "en"}
     fixes = {k: json.dumps(v, ensure_ascii=False).encode() for k, v in fixes.items()}
 
     class Serveur(outils.Serveur):

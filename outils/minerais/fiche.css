@@ -1,0 +1,40 @@
+/* Langue des noms et fiche d'un objet : va avec fiche.js. */
+.ouvre-fiche { cursor: pointer; }
+.langue { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 24px 0 12px; }
+.langue span { grid-column: 1 / -1; font-weight: 700; }
+.langue button { min-height: 48px; padding: 8px; border: 0; border-radius: 12px; background: var(--relief); color: var(--texte); font: inherit; font-weight: 700; }
+.langue [aria-pressed=true] { background: var(--accent); color: var(--sur-accent); }
+
+#fiche-objet { width: 100%; max-width: 640px; height: 100%; max-height: 100%; margin: auto; padding: 0 16px 16px; border: 0; border-radius: 0; background: var(--fond); color: var(--texte); }
+#fiche-objet button { width: auto; min-height: 48px; border: 0; border-radius: 12px; background: var(--relief); color: var(--texte); font: inherit; font-weight: 700; }
+.fo-barre { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; padding: 8px 0; background: var(--fond); }
+.fo-barre button { padding: 8px 16px; }
+.fo-barre button:last-child { margin-left: auto; }
+.fo-tete { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 16px; align-items: center; margin: 8px 0 16px; }
+.fo-tete h2 { margin: 0 0 4px; font-size: 22px; line-height: 1.2; overflow-wrap: anywhere; }
+.fo-tete p { margin: 0; color: var(--discret); font-size: 15px; }
+.fo-image { display: block; height: 88px; padding: 12px; border-radius: 16px; background: var(--case); }
+.fo-image img { display: block; width: 64px; height: 64px; object-fit: contain; }
+#fiche-objet .fo-action { display: block; width: 100%; margin-bottom: 8px; padding: 8px 12px; background: var(--accent); color: var(--sur-accent); }
+#fiche-objet h3 { margin: 24px 0 8px; font-size: 18px; }
+#fiche-objet ul { margin: 0; padding: 0; list-style: none; }
+.fo-recette { margin-bottom: 8px; padding: 12px; border-radius: 16px; background: var(--carte); }
+.fo-recette > strong { display: block; margin-bottom: 8px; text-align: center; }
+.fo-ligne { display: flex; align-items: center; justify-content: center; }
+.fo-grille { display: grid; grid-template-columns: repeat(3, 50px); gap: 4px; }
+.fo-suite { display: grid; grid-template-columns: 50px; gap: 4px; }
+.fo-fleche { margin: 0 12px; color: var(--accent); font-size: 24px; }
+.fo-case { position: relative; display: block; width: 50px; height: 50px; border-radius: 9px; background: var(--case); }
+#fiche-objet button.fo-case { width: 50px; padding: 5px; background: var(--case); }
+.fo-vide { opacity: .5; }
+.fo-case img { display: block; width: 40px; height: 40px; object-fit: contain; }
+.fo-case b { position: absolute; right: 3px; bottom: 0; color: #fff; font-size: 14px; line-height: 18px; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.fo-recette details { margin-top: 8px; color: var(--discret); font-size: 15px; }
+.fo-recette summary { display: list-item; min-height: 48px; padding: 12px 0; cursor: pointer; }
+.fo-recette details p { margin: 0; }
+.fo-objets { display: grid; grid-template-columns: repeat(auto-fill, minmax(9em, 1fr)); gap: 8px; }
+#fiche-objet .fo-objet { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 8px; align-items: center; width: 100%; height: 100%; padding: 6px 8px; font-size: 15px; font-weight: 400; line-height: 1.25; text-align: left; overflow-wrap: anywhere; }
+.fo-objet img { display: block; grid-column: 1; width: 36px; height: 36px; object-fit: contain; }
+.fo-objet span { grid-column: 2; }
+#fiche-objet .fo-plus { width: 100%; margin-top: 8px; }
+.fo-rien { margin: 16px 0; color: var(--discret); }

@@ -27,6 +27,7 @@ def main():
         sys.exit(__doc__)
     jar, fr = zipfile.ZipFile(sys.argv[1]), json.loads(Path(sys.argv[2]).read_text("utf-8"))
     version = json.loads(jar.read("version.json"))["id"]
+    en = json.loads(jar.read("assets/minecraft/lang/en_us.json"))
     lire = lambda f: json.loads(jar.read(f"data/minecraft/{f}.json"))
 
     def contenu(v, sorte):
@@ -49,11 +50,11 @@ def main():
         if len(listes) != 1:
             sys.exit(f"« {id_} » : les objets du groupe n'acceptent pas les mêmes enchantements")
         vus |= items
-        objets.append({"id": id_, "nom": nom or fr["item.minecraft." + groupe] if "item.minecraft." + groupe in fr else nom or fr["block.minecraft." + groupe], "image": image, "enchantements": list(listes.pop())})
+        objets.append({"id": id_, "nom": nom or fr["item.minecraft." + groupe] if "item.minecraft." + groupe in fr else nom or fr["block.minecraft." + groupe], "nom_en": (en.get("item.minecraft." + image) or en["block.minecraft." + image]).replace("Diamond ", ""), "image": image, "enchantements": list(listes.pop())})
     if vus != set().union(*accepte.values()):
         sys.exit(f"Objets sans groupe : {sorted(set().union(*accepte.values()) ^ vus)}")
 
-    liste = [{"id": i, "nom": fr["enchantment.minecraft." + i], "max": e["max_level"], "cout": e["anvil_cost"],
+    liste = [{"id": i, "nom": fr["enchantment.minecraft." + i], "nom_en": en["enchantment.minecraft." + i], "max": e["max_level"], "cout": e["anvil_cost"],
               "exclus": [k for k in ids if k != i and (k in exclus[i] or i in exclus[k])], **({"malediction": True} if i in maledictions else {})} for i, e in ench.items()]
     lignes = lambda l: "[\n" + ",\n".join("  " + json.dumps(x, ensure_ascii=False) for x in l) + "\n]"
     SORTIE.write_text(

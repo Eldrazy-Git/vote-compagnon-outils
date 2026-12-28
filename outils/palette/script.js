@@ -92,7 +92,7 @@ function charger() {
   $('panne').hidden = $('reessayer').hidden = true;
   $('chargement').hidden = false;
   const json = (f) => fetch('/catalogue/' + f).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
-  Promise.all([json('items.json'), json('infos.json').catch(() => ({}))]).then((r) => {
+  Promise.all([Catalogue.items(), json('infos.json').catch(() => ({}))]).then((r) => {
     const forme = {};
     Object.keys(BLOCS).forEach((f) => BLOCS[f].forEach((id) => { forme[id] = f; }));
     const liste = r[0].filter((i) => forme[i.id] && i.categorie !== 'Opérateur');
@@ -120,7 +120,7 @@ function charger() {
     });
   }).catch(() => {
     $('chargement').hidden = true;
-    $('panne').textContent = 'Le catalogue ne répond pas : les couleurs des blocs sont indisponibles. L\'onglet Cuir fonctionne quand même.';
+    $('panne').textContent = 'Le catalogue ne répond pas : les couleurs des blocs sont indisponibles. L\'onglet « Armure en cuir » fonctionne quand même.';
     $('panne').hidden = $('reessayer').hidden = false;
   });
 }
@@ -180,14 +180,19 @@ function preparer() {
   afficherDegrade();
 }
 
-/** Une case de la grille : toucher un bloc en fait le point de départ. */
+/** Ce qu'on peut faire d'un bloc depuis sa fiche. */
+const actions = (id) => [
+  { texte: 'Voir les blocs proches de celui-ci', faire: () => { onglet('blocs'); partirDe(id); scrollTo(0, 0); $('bloc-depart').focus(); } },
+  { texte: 'Faire un dégradé depuis ce bloc', faire: () => { etat.a = id; onglet('degrade'); afficherDegrade(); scrollTo(0, 0); $('degrade-b').focus(); } },
+];
+/** Une case de la grille : toucher un bloc ouvre sa fiche. */
 function caseBloc(b, note) {
   const li = creer('li'), bouton = creer('button');
   bouton.type = 'button';
   bouton.appendChild(vignette(b.id));
   bouton.appendChild(creer('span', '', b.nom));
   if (note) bouton.appendChild(creer('small', '', note));
-  bouton.onclick = () => { partirDe(b.id); scrollTo(0, 0); $('bloc-depart').focus(); };
+  Catalogue.lier(bouton, b.id, actions(b.id));
   li.appendChild(bouton);
   return li;
 }
@@ -239,6 +244,9 @@ function afficherDegrade() {
   vider($('degrade'));
   const meme = a === b, liste = meme ? [] : degrade(proposes(), a, b, etat.nombre);
   liste.forEach((x) => $('degrade').appendChild(caseBloc(x)));
+  // Le dégradé côte à côte, comme sur un mur
+  vider($('mur')).hidden = meme;
+  liste.forEach((x) => $('mur').appendChild(vignette(x.id)));
   $('note-degrade').textContent = meme ? 'Choisissez deux blocs différents.'
     : liste.length < etat.nombre ? 'Il n\'y a pas assez de blocs différents pour en montrer ' + etat.nombre + '.' : '';
 }
@@ -288,9 +296,27 @@ function chercherCuir() {
     if (e.fini) afficherCuir(e); else setTimeout(suite, 0);
   })();
 }
+const armure = new Image();       // rangée du haut : la partie teinte ; rangée du bas : la partie qui ne change pas
+armure.src = 'armure.png';
+/** Les quatre pièces de l'armure dans une couleur : comme le jeu, l'image grise est multipliée par la couleur. */
+function habiller(toile, rvb) {
+  const g = toile.getContext('2d'), poser = () => {
+    g.clearRect(0, 0, 32, 32);
+    const place = (i) => [i % 2 * 16, Math.floor(i / 2) * 16];
+    for (let i = 0; i < 4; i++) g.drawImage(armure, i * 16, 0, 16, 16, place(i)[0], place(i)[1], 16, 16);
+    const p = g.getImageData(0, 0, 32, 32);
+    for (let i = 0; i < p.data.length; i++) if (i % 4 < 3) p.data[i] = Math.round(p.data[i] * rvb[i % 4] / 255);
+    g.putImageData(p, 0, 0);
+    for (let i = 0; i < 4; i++) g.drawImage(armure, i * 16, 16, 16, 16, place(i)[0], place(i)[1], 16, 16);
+  };
+  if (armure.complete) { if (armure.naturalWidth) poser(); } else armure.addEventListener('load', poser, { once: true });
+}
 function afficherCuir(e) {
-  $('voulue').style.background = $('voulue-code').textContent = enHexa(etat.cuir);
-  $('obtenue').style.background = $('obtenue-code').textContent = enHexa(e.couleur);
+  [['voulue', etat.cuir], ['obtenue', e.couleur]].forEach((x) => {
+    habiller($(x[0]), x[1]);
+    $(x[0] + '-code').textContent = enHexa(x[1]);
+    $(x[0] + '-code').style.borderBottomColor = enHexa(x[1]);
+  });
   $('qualite').textContent = e.ecart < 1e-9 ? 'La couleur est exacte.'
     : e.ecart < 0.02 ? 'La différence est presque invisible.'
       : e.ecart < 0.05 ? 'La différence est légère.' : 'Cette couleur ne peut pas être obtenue : voici la plus proche.';
@@ -300,7 +326,8 @@ function afficherCuir(e) {
     if (!n) return;
     const li = creer('li');
     li.appendChild(vignette(c.id));
-    li.appendChild(creer('strong', '', n + ' × ' + c.nom));
+    li.appendChild(creer('strong', '', n + ' × ' + Catalogue.nom(c.id, c.nom)));
+    Catalogue.lier(li, c.id);
     $('colorants').appendChild(li);
   });
   $('resultat-cuir').hidden = false;
@@ -310,13 +337,15 @@ function afficherCuir(e) {
 
 function onglet(nom) {
   etat.onglet = nom;
-  ['blocs', 'cuir'].forEach((o) => {
-    $(o).hidden = o !== nom;
-    $('onglet-' + o).setAttribute('aria-pressed', String(o === nom));
-  });
+  ['blocs', 'degrade', 'cuir'].forEach((o) => $('onglet-' + o).setAttribute('aria-pressed', String(o === nom)));
+  $('catalogue').hidden = nom === 'cuir';
+  $('cuir').hidden = nom !== 'cuir';
+  $('blocs').hidden = nom !== 'blocs';
+  $('partie-degrade').hidden = nom !== 'degrade';
   noter();
 }
 $('onglet-blocs').onclick = () => onglet('blocs');
+$('onglet-degrade').onclick = () => onglet('degrade');
 $('onglet-cuir').onclick = () => onglet('cuir');
 
 const recalculer = retarder(() => { noter(); montres = PAR_PAGE; afficherBlocs(); }, 120);
@@ -330,10 +359,12 @@ $('tous').onchange = () => { etat.tous = $('tous').checked; noter(); afficherBlo
 $('plus').onclick = () => { montres += PAR_PAGE * 2; afficherBlocs(); };
 $('degrade-a').onclick = () => choisirBloc((id) => { etat.a = id; noter(); afficherDegrade(); });
 $('degrade-b').onclick = () => choisirBloc((id) => { etat.b = id; noter(); afficherDegrade(); });
+$('inverser').onclick = () => { const a = etat.a; etat.a = etat.b; etat.b = a; noter(); afficherDegrade(); };
 for (let n = 3; n <= 12; n++) { const o = creer('option', '', String(n)); o.value = n; $('nombre').appendChild(o); }
 $('nombre').onchange = () => { etat.nombre = Number($('nombre').value); noter(); afficherDegrade(); };
 $('reessayer').onclick = charger;
 $('version').textContent = VERSION_JEU;
-onglet(etat.onglet === 'cuir' ? 'cuir' : 'blocs');
-chercherCuir();
+onglet(['degrade', 'cuir'].indexOf(etat.onglet) < 0 ? 'blocs' : etat.onglet);
+// Les teintures ont besoin de la langue, mais pas du catalogue
+Catalogue.items().catch(() => {}).then(chercherCuir);
 charger();

@@ -34,8 +34,11 @@ const nom = (id) => NOMS.hasOwnProperty(id) ? NOMS[id] : id;
 function charger() {
   $('panne').hidden = $('reessayer').hidden = true;
   const json = (f) => fetch('/catalogue/' + f).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
-  Promise.all([json('recettes.json'), json('items.json')]).then((r) => {
+  Promise.all([json('recettes.json'), Catalogue.items()]).then((r) => {
     r[1].forEach((i) => { NOMS[i.id] = i.nom; PILES[i.id] = i.pile; });
+    Object.keys(APPAREIL).forEach((a) => { APPAREIL[a].nom = Catalogue.nom(APPAREIL[a].bloc, APPAREIL[a].nom); });
+    // Une famille d'un ou deux objets porte leur nom ; les autres gardent le leur
+    COMBUSTIBLES.forEach((c) => { if (c.items.length < 3 && c.items.every(Catalogue.connu)) c.nom = c.items.map(nom).sort().join(' ou '); });
     Object.keys(r[0]).forEach((resultat) => r[0][resultat].forEach((x) => {
       if (!APPAREILS.hasOwnProperty(x.type) || !x.grille[0]) return;
       x.grille[0].forEach((id) => { (CUISSONS[id] = CUISSONS[id] || {})[x.type] = resultat; });
@@ -98,6 +101,7 @@ function afficher() {
   noter();
   const a = APPAREILS[etat.appareil], info = APPAREIL[etat.appareil], q = etat.quantite, n = etat.nombre;
   bouton($('objet'), etat.objet, nom(etat.objet), 'Donne\u00a0: ' + nom(possibles[etat.appareil]));
+  Catalogue.lier($('voir-fiche'), etat.objet);
 
   $('appareils').textContent = '';
   liste.forEach((x) => {
@@ -122,11 +126,11 @@ function afficher() {
       t.appendChild(creer('small', '', 'Combustible le plus économique'));
       t.appendChild(creer('strong', '', quantiteDe(meilleur.total, c) + piles(meilleur.total, PILES[c.image])));
       t.appendChild(creer('small', '', perdu(meilleur.perte) + '.'));
-      $('conseil').appendChild(vignette(c.image));
+      $('conseil').appendChild(Catalogue.lier(vignette(c.image), c.image));
       $('conseil').appendChild(t);
     } else $('conseil').appendChild(creer('span', 'vignette')), $('conseil').appendChild(creer('div', '', 'Cochez au moins un combustible ci-dessous.'));
   } else {
-    $('conseil').appendChild(vignette('campfire'));
+    $('conseil').appendChild(Catalogue.lier(vignette('campfire'), 'campfire'));
     $('conseil').appendChild(creer('strong', '', 'Aucun combustible'));
   }
   $('duree').textContent = temps(meilleur ? meilleur.ticks : duree(a, q, n));
@@ -161,7 +165,7 @@ function afficherListe(resultats) {
     t.appendChild(creer('small', '', 'Il en faut ' + milliers(r.total) + piles(r.total, PILES[c.image])));
     t.appendChild(creer('small', '', perdu(r.perte)));
     l.appendChild(i);
-    l.appendChild(vignette(c.image));
+    l.appendChild(Catalogue.lier(vignette(c.image), c.image));
     l.appendChild(t);
     li.appendChild(l);
     if (c.items.length > 1) {
@@ -169,7 +173,13 @@ function afficherListe(resultats) {
       d.dataset.id = c.id;
       d.open = ouverts.indexOf(c.id) >= 0;
       d.appendChild(creer('summary', '', 'Voir les ' + c.items.length + ' objets possibles'));
-      d.appendChild(creer('p', '', c.items.map(nom).sort((x, y) => x.localeCompare(y, 'fr')).join(', ')));
+      const tous = creer('div', 'famille');
+      c.items.slice().sort((x, y) => nom(x).localeCompare(nom(y), 'fr')).forEach((id) => {
+        const b = creer('button', '', nom(id));
+        b.type = 'button';
+        tous.appendChild(Catalogue.lier(b, id));
+      });
+      d.appendChild(tous);
       li.appendChild(d);
     }
     $('liste').appendChild(li);

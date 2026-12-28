@@ -28,7 +28,8 @@ const nom = (id) => NOMS.hasOwnProperty(id) ? NOMS[id] : id;
 function charger() {
   $('panne').hidden = $('reessayer').hidden = true;
   const json = (f) => fetch('/catalogue/' + f).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
-  Promise.all([json('recettes.json'), json('items.json')]).then((r) => {
+  Promise.all([json('recettes.json'), Catalogue.items()]).then((r) => {
+    if (Catalogue.anglais()) Object.keys(EFFETS).forEach((p) => EFFETS[p].forEach((e) => { e[0] = ANGLAIS[e[0]] || e[0]; }));
     RECETTES = r[0];
     NOMS = {};
     r[1].forEach((i) => { NOMS[i.id] = i.nom; });
@@ -84,7 +85,26 @@ function ligne(balise, classe, id, titre, texte) {
   if (titre) t.appendChild(creer('small', '', titre));
   t.appendChild(creer('strong', '', texte));
   e.appendChild(t);
-  return e;
+  return Catalogue.lier(e, id);
+}
+/** Une case de l'alambic, posée à la place qu'elle a dans le jeu (positions en pixels du jeu). */
+function caseAlambic(id, x, y, titre) {
+  const b = creer('button', 'case');
+  b.type = 'button';
+  b.style.left = 100 * (x - 13) / 114 + '%';
+  b.style.top = 100 * (y - 12) / 69 + '%';
+  b.appendChild(vignette(id));
+  b.setAttribute('aria-label', titre + ' : ' + nom(id));
+  return Catalogue.lier(b, id);
+}
+/** Le menu de l'alambic, rempli pour une étape. */
+function alambic(base, ingredient) {
+  const cadre = creer('div', 'alambic'), dessin = creer('div', 'menu');
+  dessin.appendChild(caseAlambic('blaze_powder', 17, 17, 'Combustible'));
+  dessin.appendChild(caseAlambic(ingredient, 79, 17, 'Ingrédient'));
+  [[56, 51], [79, 58], [102, 51]].forEach((p, i) => dessin.appendChild(caseAlambic(base, p[0], p[1], 'Fiole ' + (i + 1))));
+  cadre.appendChild(dessin);
+  return cadre;
 }
 const minutes = (s) => Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + s % 60;
 function temps(s) {
@@ -120,6 +140,7 @@ function afficher() {
 
   $('image').textContent = '';
   $('image').appendChild(vignette(id));
+  Catalogue.lier($('image'), id);
   $('nom').textContent = nom(id);
   $('effets').textContent = '';
   const liste = effets(genre, etat.forme);
@@ -158,8 +179,12 @@ function afficher() {
   chemin.forEach((e, i) => {
     const li = creer('li', 'carte');
     li.appendChild(creer('div', 'tete', 'Étape ' + (i + 1)));
-    li.appendChild(ligne('div', 'etape', avant, 'Dans les 3 fioles', nom(avant)));
-    li.appendChild(ligne('div', 'etape', e.ingredients[0], 'Ingrédient', noms(e.ingredients)));
+    li.appendChild(alambic(avant, e.ingredients[0]));
+    const legende = creer('p', 'legende');
+    legende.appendChild(creer('strong', '', noms(e.ingredients)));
+    legende.appendChild(creer('span', '', ' sur ' + FIOLES + ' × ' + nom(avant)));
+    li.appendChild(legende);
+    li.appendChild(creer('div', 'fleche'));
     li.appendChild(ligne('div', 'etape donne', e.donne, i === chemin.length - 1 ? 'Résultat final' : 'Vous obtenez', nom(e.donne)));
     $('etapes').appendChild(li);
     avant = e.donne;

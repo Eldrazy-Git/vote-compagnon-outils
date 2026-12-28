@@ -48,9 +48,12 @@ function vignette(ids) {
   v.appendChild(i);
   return v;
 }
+/** Le premier objet de la liste que le catalogue connaît. */
+const lier = (e, ids) => Catalogue.lier(e, ids.find(Catalogue.connu));
 
 /** Comme dans le jeu : pas de niveau quand il n'y en a qu'un. */
 const nomComplet = (id, niveau) => ENCHANTEMENT[id].nom + (ENCHANTEMENT[id].max > 1 ? '\u00a0' + ROMAINS[niveau] : '');
+const pluriel = (n, un) => n + '\u00a0' + un + (n > 1 ? 's' : '');
 const niveaux = (n) => n + (n > 1 ? '\u00a0niveaux' : '\u00a0niveau');
 
 function afficherChoix() {
@@ -58,6 +61,7 @@ function afficherChoix() {
   $('objet').value = objet.id;
   $('image-objet').textContent = '';
   $('image-objet').appendChild(vignette([objet.image]));
+  lier($('image-objet'), [objet.image]);
   $('choix').textContent = '';
   // Les malédictions à la fin
   const liste = objet.enchantements.map((id) => ENCHANTEMENT[id])
@@ -103,13 +107,13 @@ function afficherChoix() {
 function piece(p, ids, titre, classe) {
   const objet = OBJET[etat.objet], c = choisis();
   const nom = p.objet ? objet.nom + (p.livres.length ? '' : ' (objet neuf)') : 'Livre enchanté';
-  const e = creer('div', 'piece ' + (classe || '')), texte = creer('div');
-  e.appendChild(vignette(p.objet ? [objet.image] : ['enchanted_book.' + ids[p.livres[0]], 'book']));
+  const e = creer('div', 'piece ' + (classe || '')), texte = creer('div'), images = p.objet ? [objet.image] : ['enchanted_book.' + ids[p.livres[0]], 'book'];
+  e.appendChild(vignette(images));
   texte.appendChild(creer('small', '', titre + (p.etape >= 0 && !classe ? "\u00a0: obtenu à l'étape " + (p.etape + 1) : '')));
   texte.appendChild(creer('strong', '', nom));
   if (p.livres.length) texte.appendChild(creer('div', '', p.livres.map((i) => nomComplet(ids[i], c[ids[i]])).join(', ')));
   e.appendChild(texte);
-  return e;
+  return lier(e, images);
 }
 
 function afficherOrdre() {
@@ -137,18 +141,47 @@ function afficherOrdre() {
   });
 }
 
+const SETS = {};                  // objet → ses sets, avec leur coût
+function afficherSets() {
+  const o = etat.objet, c = choisis(), pris = Object.keys(c).filter((id) => !ENCHANTEMENT[id].malediction);
+  if (!SETS.hasOwnProperty(o)) {
+    SETS[o] = setsComplets(OBJET[o], ENCHANTEMENT);
+    SETS[o].forEach((s) => { s.total = meilleurOrdre(s.ids.map((id) => valeur(ENCHANTEMENT[id], ENCHANTEMENT[id].max))).total; });
+  }
+  $('zone-sets').hidden = !SETS[o].length;
+  $('sets').textContent = '';
+  SETS[o].forEach((s) => {
+    const b = creer('button', 'set', s.propres.length ? 'Avec ' + s.propres.map((id) => ENCHANTEMENT[id].nom).join(' et ') : 'Tous les enchantements');
+    b.type = 'button';
+    b.appendChild(creer('small', '', pluriel(s.ids.length, 'enchantement') + ', ' + niveaux(s.total)));
+    b.setAttribute('aria-pressed', String(pris.length === s.ids.length && s.ids.every((id) => c[id] === ENCHANTEMENT[id].max)));
+    b.onclick = () => {
+      etat.choix[o] = {};
+      s.ids.forEach((id) => { etat.choix[o][id] = ENCHANTEMENT[id].max; });
+      change();
+      $('sets').children[SETS[o].indexOf(s)].focus();
+    };
+    $('sets').appendChild(b);
+  });
+}
+
 function change() {
   try { localStorage.setItem('etat', JSON.stringify(etat)); } catch (e) { /* stockage plein : l'outil marche quand même */ }
+  afficherSets();
   afficherChoix();
   afficherOrdre();
 }
 
-OBJETS.forEach((o) => {
-  const option = creer('option', '', o.nom);
-  option.value = o.id;
-  $('objet').appendChild(option);
-});
 $('objet').onchange = () => { etat.objet = $('objet').value; change(); };
 $('effacer').onclick = () => { etat.choix[etat.objet] = {}; change(); };
 $('version').textContent = VERSION_JEU;
-change();
+// Le catalogue donne la langue et les fiches : sans lui, l'outil marche quand même
+Catalogue.items().catch(() => {}).then(() => {
+  if (Catalogue.anglais()) ENCHANTEMENTS.concat(OBJETS).forEach((x) => { x.nom = x.nom_en; });
+  OBJETS.forEach((o) => {
+    const option = creer('option', '', o.nom);
+    option.value = o.id;
+    $('objet').appendChild(option);
+  });
+  change();
+});

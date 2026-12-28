@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Régénère donnees.js de l'outil « palette » depuis les fichiers de Minecraft.
+"""Régénère donnees.js et armure.png de l'outil « palette » depuis les fichiers de Minecraft. Demande Pillow.
 
   python scripts/palette.py <client.jar> <fr_fr.json> <DyeColor.java>
 
 DyeColor.java : code décompilé de la même version, car les couleurs du cuir n'existent que dans le code.
 """
-import json, re, sys, zipfile
+import io, json, re, sys, zipfile
 from pathlib import Path
+from PIL import Image
 
 SORTIE = Path(__file__).resolve().parent.parent / "outils" / "palette" / "donnees.js"
 
@@ -64,6 +65,12 @@ def main():
         f"const VERSION_JEU = {js(version)};\n\n/* Blocs selon leur image : cube entier, autre objet en relief, dessin plat. */\nconst BLOCS = {{\n"
         + "".join(f"  {k}: {js(' '.join(v))}.split(' '),\n" for k, v in listes.items())
         + "};\n\n/* Couleur que chaque colorant donne au cuir. */\nconst COLORANTS = [\n" + "".join(f"  {js(c)},\n" for c in colorants) + "];\n", "utf-8", newline="\n")
+    # armure.png : casque, plastron, jambières et bottes ; en haut la partie teinte, en bas la partie qui ne l'est pas
+    planche = Image.new("RGBA", (64, 32))
+    for i, piece in enumerate(("helmet", "chestplate", "leggings", "boots")):
+        for k, suffixe in enumerate(("", "_overlay")):
+            planche.paste(Image.open(io.BytesIO(jar.read(f"assets/minecraft/textures/item/leather_{piece}{suffixe}.png"))).convert("RGBA"), (16 * i, 16 * k))
+    planche.save(SORTIE.parent / "armure.png", optimize=True)
     print({k: len(v) for k, v in listes.items()})
 
 

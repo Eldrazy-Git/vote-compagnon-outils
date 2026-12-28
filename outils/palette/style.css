@@ -15,6 +15,9 @@ select, input[type=text], input[type=search] { padding: 0 12px; border: 1px soli
 
 .onglets, .deux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
 .onglets [aria-pressed=true] { background: var(--accent); color: var(--sur-accent); }
+.deux { grid-template-columns: repeat(auto-fit, minmax(8.5em, 1fr)); }
+.trois { grid-template-columns: repeat(auto-fit, minmax(5.5em, 1fr)); }
+.trois button { padding: 8px 4px; line-height: 1.25; }
 progress { display: block; width: 100%; height: 12px; margin: 8px 0; }
 
 .pastille { display: block; height: 64px; margin-bottom: 8px; border: 1px solid var(--ligne); border-radius: 12px; }
@@ -29,12 +32,17 @@ progress { display: block; width: 100%; height: 12px; margin: 8px 0; }
 .grille button { height: 100%; padding: 8px 4px; font-size: 14px; font-weight: 400; line-height: 1.25; overflow-wrap: anywhere; }
 .grille .vignette { margin: 0 auto 4px; }
 .grille small { display: block; font-size: 13px; }
-#degrade { margin-top: 12px; }
+#inverser { margin-bottom: 12px; }
+#mur { display: flex; margin: 16px 0 12px; padding: 8px; border-radius: 12px; background: var(--case); }
+#mur[hidden] { display: none; }
+#mur .vignette { flex: 1 1 0; width: auto; min-width: 0; }
+#mur .vignette img { width: 100%; }
 #palettes .carte { margin-bottom: 12px; }
 #palettes .grille { margin: 0; }
 
 .teinte { text-align: center; }
-.teinte > span:first-child { display: block; height: 96px; margin-bottom: 4px; border: 1px solid var(--ligne); border-radius: 12px; }
+.teinte canvas { display: block; width: 128px; height: 128px; margin: 0 auto 4px; image-rendering: pixelated; }
+.teinte > span { display: inline-block; padding: 0 8px 4px; border-bottom: 10px solid; }
 .teinte strong { display: block; }
 #colorants { margin: 0 0 12px; padding: 4px 12px; list-style: none; }
 #colorants li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 56px; }
