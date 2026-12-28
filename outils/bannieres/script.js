@@ -178,13 +178,14 @@ function afficher() {
   const [page, id, numero] = location.hash.slice(1).split('/');
   const n = Number(numero);
   const montree = page === 'fiche' || page === 'etape' ? (id === 'brouillon' ? brouillon : trouver(id)) : null;
-  const vue = !montree ? (page === 'editeur' ? 'editeur' : 'accueil')
+  const vue = !montree ? (page === 'editeur' || page === 'modeles' ? page : 'accueil')
     : page === 'etape' && n >= 1 && n <= montree.motifs.length + 1 ? 'etape' : 'fiche';
   const quittee = $('etape').hidden ? 0 : etapeVue;
-  ['accueil', 'editeur', 'fiche', 'etape'].forEach((v) => { $(v).hidden = v !== vue; });
+  ['accueil', 'modeles', 'editeur', 'fiche', 'etape'].forEach((v) => { $(v).hidden = v !== vue; });
   if (vue === 'fiche') afficherFiche(montree, id);
   else if (vue === 'etape') afficherEtape(montree, id, Math.floor(n));
   else if (vue === 'editeur') afficherEditeur();
+  else if (vue === 'modeles') afficherModeles();
   else afficherAccueil();
   window.scrollTo(0, 0);
   // De retour d'une étape : la fiche se replace dessus
@@ -207,15 +208,61 @@ function afficherAccueil() {
   }
   $('vide').hidden = bannieres.length > 0;
   $('liste').textContent = '';
-  bannieres.forEach((b) => {
-    const carte = creer('button');
-    carte.type = 'button';
-    carte.appendChild(image(b));
-    carte.appendChild(creer('span', '', b.nom));
-    carte.onclick = () => aller('fiche/' + b.id);
-    $('liste').appendChild(carte);
-  });
+  bannieres.forEach((b) => $('liste').appendChild(carteBanniere(b, () => aller('fiche/' + b.id))));
 }
+function carteBanniere(b, action) {
+  const carte = creer('button');
+  carte.type = 'button';
+  carte.appendChild(image(b));
+  carte.appendChild(creer('span', '', b.nom));
+  carte.onclick = action;
+  return carte;
+}
+$('voir-modeles').onclick = () => aller('modeles');
+
+/* ---------- Modèles ---------- */
+
+const lu = lire('modeles') || {};      // { genre, lettre, fond }
+const reglage = {
+  genre: ['decors', 'drapeaux', 'lettres'].indexOf(lu.genre) < 0 ? 'decors' : lu.genre,
+  lettre: COULEUR.hasOwnProperty(lu.lettre) ? lu.lettre : 'black',
+  fond: COULEUR.hasOwnProperty(lu.fond) ? lu.fond : 'white'
+};
+
+function lesModeles() {
+  if (reglage.genre !== 'lettres') {
+    return MODELES[reglage.genre].map(([nom, fond, motifs]) => ({
+      id: null, nom, fond, motifs: motifs.split(' ').map((x) => ({ m: x.split(':')[0], c: x.split(':')[1] }))
+    }));
+  }
+  const { lettre, fond } = reglage;
+  return LETTRES.map(([nom, inversee, motifs]) => ({
+    id: null, nom, fond: inversee ? lettre : fond,
+    motifs: motifs.split(' ').map((x) => (x[0] === '-' ? { m: x.slice(1), c: fond } : { m: x, c: lettre }))
+  }));
+}
+
+function afficherModeles() {
+  const lettres = reglage.genre === 'lettres', illisible = lettres && reglage.lettre === reglage.fond;
+  document.querySelectorAll('#genres button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.genre === reglage.genre));
+  $('reglage-lettres').hidden = !lettres;
+  $('couleur-lettre').value = reglage.lettre;
+  $('couleur-fond').value = reglage.fond;
+  $('avis-modeles').textContent = illisible ? 'Choisissez deux couleurs différentes.'
+    : reglage.genre === 'drapeaux' ? 'Dessins simplifiés : les couleurs et les proportions sont celles que le jeu permet.' : '';
+  $('liste-modeles').textContent = '';
+  if (!illisible) lesModeles().forEach((b) => $('liste-modeles').appendChild(carteBanniere(b, () => ouvrir(b))));
+}
+function reglerModeles(cle, valeur) {
+  reglage[cle] = valeur;
+  ecrire('modeles', reglage);
+  afficherModeles();
+}
+document.querySelectorAll('#genres button').forEach((b) => { b.onclick = () => reglerModeles('genre', b.dataset.genre); });
+[['couleur-lettre', 'lettre'], ['couleur-fond', 'fond']].forEach(([id, cle]) => {
+  COULEURS.forEach((c) => { const o = creer('option', '', c.nom); o.value = c.id; $(id).appendChild(o); });
+  $(id).onchange = () => reglerModeles(cle, $(id).value);
+});
 $('nouvelle').onclick = () => ouvrir(vierge());
 $('reprendre').onclick = () => aller('editeur');
 
@@ -338,6 +385,19 @@ function afficherCalques() {
 
 /* ---------- Fiche de fabrication ---------- */
 
+let nomBaton = 'Bâton';
+
+/** Noms du catalogue, dans sa langue ; sans catalogue, ceux de donnees.js restent. */
+function traduire() {
+  nomBaton = Catalogue.nom('stick', nomBaton);
+  COULEURS.forEach((c) => {
+    c.laine = Catalogue.nom(c.id + '_wool', c.laine);
+    c.teinture = Catalogue.nom(c.id + '_dye', c.teinture);
+    c.banniere = Catalogue.nom(c.id + '_banner', c.banniere);
+  });
+  MOTIFS.filter((m) => m.objet).forEach((m) => { m.objet.nom = Catalogue.nom(m.objet.id, m.objet.nom); });
+}
+
 /** Tout le contenu de la fiche, utilisé pour l'écran et pour la copie en texte. */
 function composer(b) {
   const fond = COULEUR[b.fond], teintures = {}, objets = {};
@@ -347,8 +407,8 @@ function composer(b) {
   });
   const materiel = [
     { id: b.fond + '_wool', nom: fond.laine, nombre: 6, couleur: fond.hex },
-    { id: 'stick', nom: 'Bâton', nombre: 1 }];
-  if (b.motifs.length) materiel.push({ id: 'loom', nom: 'Métier à tisser', nombre: 1, note: 'Réutilisable' });
+    { id: 'stick', nom: nomBaton, nombre: 1 }];
+  if (b.motifs.length) materiel.push({ id: 'loom', nom: Catalogue.nom('loom', 'Métier à tisser'), nombre: 1, note: 'Réutilisable' });
   COULEURS.filter((c) => teintures[c.id]).forEach((c) => materiel.push({ id: c.id + '_dye', nom: c.teinture, nombre: teintures[c.id], couleur: c.hex }));
   Object.keys(objets).forEach((id) => materiel.push({ id, nom: objets[id].nom, nombre: 1, note: objets[id].origine + '. Réutilisable' }));
 
@@ -362,7 +422,7 @@ function composer(b) {
       texte: 'Au métier à tisser, placez la bannière et 1 ' + COULEUR[x.c].teinture.toLowerCase() + (m.objet ? ', puis l\'objet « ' + m.objet.nom + ' ».' : '.'),
       motif: x.m,
       place: m.objet ? 'Ce motif est choisi tout seul.' : 'Choisissez ce motif : ligne ' + (Math.floor(m.rang / 4) + 1) + ', colonne ' + (m.rang % 4 + 1) + (m.rang < 16 ? '.' : ' (faites défiler la liste).'),
-      jeu: 'Nom dans le jeu : ' + m.jeu.replace('{c}', COULEUR[x.c].jeu)
+      jeu: 'Nom dans le jeu : ' + (Catalogue.anglais() ? m.jeu_en.replace('{c}', COULEUR[x.c].jeu_en) : m.jeu.replace('{c}', COULEUR[x.c].jeu))
     };
   }));
 
@@ -444,6 +504,7 @@ function afficherFiche(b, id) {
     li.appendChild(vignette(x));
     li.appendChild(texte);
     li.appendChild(creer('strong', '', '× ' + x.nombre));
+    Catalogue.lier(li, x.id);
     $('materiel').appendChild(li);
   });
 
@@ -571,13 +632,13 @@ function dessinerMetier(g, b, rang, [teinture, objetMotif]) {
   p.repere(++n, 140, 55);
 }
 
-/** Les gestes à faire, dans l'ordre des repères du dessin. */
+/** Les gestes à faire, dans l'ordre des repères du dessin : un texte, ou [texte, objet du catalogue]. */
 function gestes(b, n) {
   const fond = COULEUR[b.fond];
-  if (n === 1) return [fond.laine + ' : une dans chaque case des deux rangées du haut', 'Bâton : au milieu de la rangée du bas', 'Récupérez la ' + fond.banniere.toLowerCase()];
+  if (n === 1) return [[fond.laine + ' : une dans chaque case des deux rangées du haut', b.fond + '_wool'], [nomBaton + ' : au milieu de la rangée du bas', 'stick'], 'Récupérez la ' + fond.banniere.toLowerCase()];
   const x = b.motifs[n - 2], m = MOTIF[x.m];
-  const l = ['Votre bannière' + (n === 2 ? '' : " de l'étape précédente"), COULEUR[x.c].teinture];
-  if (m.objet) l.push(m.objet.nom + ' : le motif est choisi tout seul, et cet objet vous reste');
+  const l = ['Votre bannière' + (n === 2 ? '' : " de l'étape précédente"), [COULEUR[x.c].teinture, x.c + '_dye']];
+  if (m.objet) l.push([m.objet.nom + ' : le motif est choisi tout seul, et cet objet vous reste', m.objet.id]);
   else {
     if (m.rang >= 16) l.push("Descendez la liste jusqu'en bas");
     l.push('Cliquez sur le motif « ' + m.nom + ' »');
@@ -590,10 +651,11 @@ function afficherEtape(b, id, n) {
   etapeVue = n;
   $('etape-titre').textContent = n + '. ' + etape.titre;
   $('legende').textContent = '';
-  gestes(b, n).forEach((texte, i) => {
-    const li = creer('li');
+  gestes(b, n).forEach((geste, i) => {
+    const li = creer('li'), [texte, objet] = Array.isArray(geste) ? geste : [geste];
     li.appendChild(creer('b', '', String(i + 1)));
     li.appendChild(creer('span', '', texte));
+    if (objet) { Catalogue.lier(li, objet); li.setAttribute('aria-label', texte + '. Voir sa fiche'); }
     $('legende').appendChild(li);
   });
 
@@ -616,6 +678,6 @@ function afficherEtape(b, id, n) {
 }
 $('etape-retour').onclick = () => history.back();
 
-Promise.all([charger('motifs.png'), charger('interface.png')])
+Promise.all([charger('motifs.png'), charger('interface.png'), Catalogue.items().then(traduire).catch(() => {})])
   .then((images) => { preparerImages(images); preparerEditeur(); afficher(); })
   .catch(() => annoncer("Les motifs n'ont pas pu être chargés. Fermez puis rouvrez l'outil."));

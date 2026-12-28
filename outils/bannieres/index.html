@@ -6,6 +6,7 @@
 <title>Atelier de bannières</title>
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="fiche.css">
 </head>
 <body>
 
@@ -20,12 +21,31 @@
 <main id="accueil" hidden>
   <h1>Mes bannières</h1>
   <button id="nouvelle" type="button" class="principal">Créer une bannière</button>
+  <button id="voir-modeles" type="button">Partir d'un modèle</button>
   <button id="reprendre" type="button" class="carte brouillon">
     <canvas width="20" height="40"></canvas>
     <span><strong>Reprendre</strong><small></small></span>
   </button>
   <p id="vide" class="discret">Vos bannières enregistrées apparaîtront ici, chacune avec sa fiche de fabrication.</p>
-  <div id="liste"></div>
+  <div id="liste" class="cartes"></div>
+  <div class="langue"></div>
+</main>
+
+<main id="modeles" hidden>
+  <button type="button" class="retour"><svg><use href="#i-gauche"/></svg>Mes bannières</button>
+  <h1>Modèles</h1>
+  <p class="discret">Touchez un modèle pour l'ouvrir dans l'éditeur : vous pourrez le changer, l'enregistrer et voir sa fiche.</p>
+  <div id="genres" role="group" aria-label="Sorte de modèle">
+    <button type="button" data-genre="decors">Décors</button>
+    <button type="button" data-genre="drapeaux">Drapeaux</button>
+    <button type="button" data-genre="lettres">Lettres et chiffres</button>
+  </div>
+  <div id="reglage-lettres">
+    <div><label for="couleur-lettre">Lettre</label><select id="couleur-lettre"></select></div>
+    <div><label for="couleur-fond">Fond</label><select id="couleur-fond"></select></div>
+  </div>
+  <p id="avis-modeles" class="discret"></p>
+  <div id="liste-modeles" class="cartes"></div>
 </main>
 
 <main id="editeur" hidden>
@@ -77,6 +97,7 @@
   <ol id="etapes"></ol>
   <h2>Bon à savoir</h2>
   <ul id="astuces" class="carte"></ul>
+  <div class="langue"></div>
   <p class="discret">Minecraft Java <span id="version"></span></p>
 </main>
 
@@ -101,7 +122,9 @@
   </div>
 </dialog>
 
+<script src="fiche.js"></script>
 <script src="donnees.js"></script>
+<script src="modeles.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

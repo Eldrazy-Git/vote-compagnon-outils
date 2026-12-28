@@ -76,6 +76,7 @@ def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     jar, fr = zipfile.ZipFile(sys.argv[1]), json.loads(Path(sys.argv[2]).read_text("utf-8"))
+    en = json.loads(jar.read("assets/minecraft/lang/en_us.json"))
     tags = "data/minecraft/tags/banner_pattern/"
     valeurs = lambda f: [v.split(":")[1] for v in json.loads(jar.read(f))["values"]]
     libres = valeurs(tags + "no_item_required.json")
@@ -88,14 +89,18 @@ def main():
     # Nom affiché dans le jeu : « Croix {c} » et le mot de chaque couleur (« de gueules », « d'azur »…)
     titre = fr["block.minecraft.banner.creeper.red"].split(" de gueules")[0] + " "
     mots = {c: fr["block.minecraft.banner.creeper." + c].replace(titre, "") for c in COULEURS}
-    couleurs = [{"id": c, "nom": fr["color.minecraft." + c], "hex": f"#{v:06x}", "jeu": mots[c], "banniere": fr[f"block.minecraft.{c}_banner"],
+    anglais = {c: en["color.minecraft." + c] for c in COULEURS}
+    couleurs = [{"id": c, "nom": fr["color.minecraft." + c], "hex": f"#{v:06x}", "jeu": mots[c], "jeu_en": anglais[c], "banniere": fr[f"block.minecraft.{c}_banner"],
                  "teinture": fr[f"item.minecraft.{c}_dye"], "laine": fr[f"block.minecraft.{c}_wool"]} for c, v in COULEURS.items()]
     liste = []
     for m, o in motifs:
         jeu = fr[f"block.minecraft.banner.{m}.red"].replace(mots["red"], "{c}")
         for c in COULEURS:
             assert jeu.replace("{c}", mots[c]) == fr[f"block.minecraft.banner.{m}.{c}"], (m, c)
-        fiche = {"id": m, "nom": NOMS[m], "jeu": jeu}
+        jeu_en = en[f"block.minecraft.banner.{m}.red"].replace(anglais["red"], "{c}", 1)
+        for c in COULEURS:
+            assert jeu_en.replace("{c}", anglais[c]) == en[f"block.minecraft.banner.{m}.{c}"], (m, c)
+        fiche = {"id": m, "nom": NOMS[m], "jeu": jeu, "jeu_en": jeu_en}
         if o:
             nom = f"item.minecraft.{o}_banner_pattern"
             fiche["objet"] = {"id": o + "_banner_pattern", "nom": fr.get(nom + ".new", fr[nom]), "origine": OBJETS[o]}
