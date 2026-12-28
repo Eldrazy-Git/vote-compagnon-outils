@@ -2,7 +2,7 @@
   "$schema": "../../schema/tool.schema.json",
   "id": "calcul-craft",
   "nom": "Calculateur de craft",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "auteur": "MC - Vote Compagnon",
   "description": "Les matériaux d'une recette, multipliés par la quantité voulue.",
   "icone": "icone.png",

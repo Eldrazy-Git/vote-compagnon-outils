@@ -8,10 +8,14 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<label for="recherche">Que voulez-vous fabriquer ?</label>
-<input id="recherche" type="search" placeholder="Porte, coffre…" autocomplete="off">
-<div id="choix"></div>
+<section id="catalogue">
+  <label for="recherche">Que voulez-vous fabriquer ?</label>
+  <input id="recherche" type="search" placeholder="Porte, coffre…" autocomplete="off">
+  <p id="message" role="status">Chargement du catalogue…</p>
+  <div id="choix"></div>
+</section>
 <section id="resultat" hidden>
+  <button id="autre" type="button">Choisir un autre item</button>
   <div class="carte quantite">
     <strong id="nom"></strong>
     <button id="moins" type="button" aria-label="Diminuer">−</button>
@@ -21,7 +25,6 @@
   <h2>Il vous faut</h2>
   <div id="besoins"></div>
 </section>
-<p id="message" role="status">Chargement du catalogue…</p>
 <script src="script.js"></script>
 </body>
 </html>

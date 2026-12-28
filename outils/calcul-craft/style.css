@@ -1,9 +1,10 @@
 body { padding: 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 label, h2 { font-weight: 700; font-size: 18px; margin: 0; }
 input { height: 52px; border: 0; border-radius: 12px; background: var(--carte); color: var(--texte); padding: 0 14px; font: inherit; font-size: 17px; }
-#choix { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 8px; }
-#choix button { height: 64px; padding: 0; border: 3px solid transparent; border-radius: 11px; background: var(--case); }
-#choix button[aria-pressed="true"] { border-color: var(--accent); }
+#choix { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+#choix button { min-height: 100px; padding: 10px 4px 8px; border: 0; border-radius: 11px; background: var(--carte); color: var(--texte); font: inherit; font-size: 13px; line-height: 1.25; }
+#choix span { display: block; margin-top: 6px; overflow-wrap: break-word; }
+#autre { min-height: 48px; border: 0; border-radius: 12px; background: var(--relief); color: var(--texte); font: inherit; font-weight: 700; }
 img { width: 42px; height: 42px; image-rendering: pixelated; vertical-align: middle; }
 section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 section[hidden] { display: none; }
@@ -16,4 +17,4 @@ section[hidden] { display: none; }
 #besoins .carte > span { flex: 1; }
 #besoins small { display: block; color: var(--discret); font-size: 14px; }
 #besoins b { font-size: 24px; }
-#message:empty { display: none; }
+#message { margin: 0; color: var(--discret); }
