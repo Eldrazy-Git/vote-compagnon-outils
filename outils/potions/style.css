@@ -1,0 +1,30 @@
+[hidden] { display: none !important; }
+main { max-width: 640px; margin: 0 auto; padding: 16px; }
+h2 { font-size: 18px; margin: 24px 0 8px; }
+p { margin: 0 0 12px; }
+label { display: block; margin: 0 0 4px; font-weight: 700; }
+.discret, small { color: var(--discret); font-size: 15px; }
+.carte { background: var(--carte); border-radius: 16px; padding: 12px; }
+button, select, input { width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: var(--relief); color: var(--texte); font: inherit; }
+button { padding: 8px; font-weight: 700; }
+button:disabled { opacity: .4; cursor: default; }
+select, input { padding: 0 12px; border: 1px solid var(--ligne); }
+.alerte { padding: 12px; border: 2px solid var(--erreur, #e07a6a); border-radius: 12px; font-weight: 700; }
+.vignette, .vignette img { display: block; width: 48px; height: 48px; }
+.vignette img { object-fit: contain; }
+
+.choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(6em, 1fr)); gap: 8px; margin-bottom: 16px; }
+.choix [aria-pressed=true] { background: var(--accent); color: var(--sur-accent); }
+#resultat { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: center; margin: 24px 0 8px; }
+#nom { font-size: 20px; line-height: 1.2; }
+#effets { margin: 4px 0 0; padding: 0; list-style: none; }
+#autres { margin-top: 16px; }
+
+.liste { margin: 0 0 12px; padding: 4px 12px; list-style: none; }
+.liste li, .etape { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 0; }
+.liste li + li, .etape { border-top: 1px solid var(--ligne); }
+.liste small, .etape small { display: block; }
+#etapes { margin: 0 0 12px; padding: 0; list-style: none; }
+#etapes > li { margin-bottom: 12px; }
+.tete { margin-bottom: 8px; font-weight: 700; }
+.donne strong { color: var(--valide); }

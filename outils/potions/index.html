@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Potions</title>
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <p id="panne" class="alerte" role="alert" hidden></p>
+  <button id="reessayer" type="button" hidden>Réessayer</button>
+  <div id="outil" hidden>
+    <label for="potion">Potion</label>
+    <select id="potion"></select>
+    <h2 id="titre-forme">Type</h2>
+    <div id="formes" class="choix" role="group" aria-labelledby="titre-forme"></div>
+    <h2 id="titre-version">Version</h2>
+    <div id="versions" class="choix" role="group" aria-labelledby="titre-version"></div>
+    <label for="quantite">Quantité voulue</label>
+    <input id="quantite" type="number" inputmode="numeric" min="1" max="999">
+
+    <section id="resultat" class="carte" role="status">
+      <span id="image"></span>
+      <div>
+        <strong id="nom"></strong>
+        <ul id="effets"></ul>
+      </div>
+    </section>
+    <p id="note" class="discret"></p>
+
+    <div id="autres">
+      <label for="recette">Recette</label>
+      <select id="recette"></select>
+    </div>
+
+    <h2>À réunir</h2>
+    <p id="tours"></p>
+    <ul id="besoins" class="carte liste"></ul>
+    <p id="duree" class="discret"></p>
+
+    <h2>Étapes à l'alambic</h2>
+    <ol id="etapes"></ol>
+    <p class="discret">Placez les 3 fioles en bas, l'ingrédient en haut et la poudre de blaze à gauche. Les fioles restent en place d'une étape à l'autre.</p>
+  </div>
+  <p class="discret">Minecraft Java <span id="version"></span></p>
+</main>
+<script src="donnees.js"></script>
+<script src="calcul.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
