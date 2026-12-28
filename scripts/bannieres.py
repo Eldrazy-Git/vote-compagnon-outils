@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Régénère donnees.js et motifs.png de l'outil « bannieres » depuis les fichiers de Minecraft. Demande Pillow.
+"""Régénère donnees.js, motifs.png et interface.png de l'outil « bannieres » depuis les fichiers de Minecraft. Demande Pillow.
 
   python scripts/bannieres.py <client.jar> <fr_fr.json>
 
@@ -31,6 +31,45 @@ OBJETS = {
     "mojang": "Établi : Papier et Pomme dorée enchantée", "bordure_indented": "Établi : Papier et Lianes", "field_masoned": "Établi : Papier et Briques (le bloc)",
     "globe": "Acheté à un villageois Cartographe de niveau Maître", "piglin": "Dans des coffres des vestiges d'un bastion",
     "guster": "Dans des coffres-forts des chambres des épreuves", "flow": "Dans des coffres-forts funestes des chambres des épreuves"}
+
+
+def glyphes(jar):
+    """Lettres de la police du jeu : {caractère: (image, largeur)}."""
+    res = {}
+    for f in json.loads(jar.read("assets/minecraft/font/include/default.json"))["providers"]:
+        if f["type"] != "bitmap":
+            continue
+        planche = Image.open(io.BytesIO(jar.read("assets/minecraft/textures/" + f["file"].split(":")[1]))).convert("RGBA").getchannel("A")
+        l, h = planche.width // len(f["chars"][0]), planche.height // len(f["chars"])
+        for y, ligne in enumerate(f["chars"]):
+            for x, c in enumerate(ligne):
+                lettre = planche.crop((x * l, y * h, x * l + l, y * h + h))
+                boite = lettre.getbbox()
+                if boite and c not in res:
+                    res[c] = (lettre, boite[2], 7 - f["ascent"])
+    return res
+
+
+def interface(jar, fr):
+    """interface.png : le métier à tisser puis l'établi (176 x 166), et dessous les petites images du métier."""
+    lire = lambda n: Image.open(io.BytesIO(jar.read(f"assets/minecraft/textures/gui/{n}.png"))).convert("RGBA")
+    police, image = glyphes(jar), Image.new("RGBA", (352, 182))
+    # Position des titres : LoomScreen et CraftingScreen
+    for x0, fond, titre, tx, ty in ((0, "loom", "container.loom", 8, 4), (176, "crafting_table", "container.crafting", 29, 6)):
+        image.paste(lire("container/" + fond).crop((0, 0, 176, 166)), (x0, 0))
+        for texte, x, y in ((fr[titre], tx, ty), (fr["container.inventory"], 8, 72)):
+            for c in texte:
+                if c == " ":
+                    x += 4
+                    continue
+                lettre, largeur, decalage = police[c]
+                image.paste((64, 64, 64, 255), (x0 + x, y + decalage), lettre)
+                x += largeur + 1
+    x = 0
+    for n in ("loom/pattern", "loom/pattern_selected", "loom/scroller", "loom/scroller_disabled", "slot/banner_pattern"):
+        image.paste(lire("sprites/container/" + n), (x, 166))
+        x += 16
+    image.save(SORTIE / "interface.png", optimize=True)
 
 
 def main():
@@ -73,6 +112,7 @@ def main():
         image = Image.open(io.BytesIO(jar.read(f"assets/minecraft/textures/entity/banner/{m}.png"))).convert("RGBA").convert("LA")
         planche.paste(image.crop((1, 1, 21, 41)), (20 * i, 0))   # face avant du drapeau (BannerFlagModel)
     planche.save(SORTIE / "motifs.png", optimize=True)
+    interface(jar, fr)
     print(f"{len(liste)} motifs, {len(couleurs)} couleurs")
 
 

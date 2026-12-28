@@ -15,28 +15,30 @@ MOTIFS.forEach((m, i) => { MOTIF[m.id] = m; m.rang = i; });
 function creer(balise, classe, texte) {
   const e = document.createElement(balise);
   if (classe) e.className = classe;
-  if (texte) e.textContent = texte;
+  if (texte) e.textContent = texte.replace(/« /g, '«\u00a0').replace(/ ([»:;?!×])/g, '\u00a0$1');   // pas de signe seul en début de ligne
   return e;
 }
 
 /* ---------- Dessin ---------- */
 
 let planche = null;              // pixels de motifs.png
+let interfaces = null;           // image interface.png
 
-function chargerPlanche() {
+function charger(adresse) {
   return new Promise((ok, echec) => {
-    const image = new Image();
-    image.onload = () => {
-      const c = document.createElement('canvas');
-      c.width = image.width; c.height = image.height;
-      const g = c.getContext('2d');
-      g.drawImage(image, 0, 0);
-      planche = g.getImageData(0, 0, c.width, c.height);
-      ok();
-    };
-    image.onerror = echec;
-    image.src = 'motifs.png';
+    const i = new Image();
+    i.onload = () => ok(i);
+    i.onerror = echec;
+    i.src = adresse;
   });
+}
+
+function preparerImages([motifs, ecrans]) {
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = motifs.width; c.height = motifs.height;
+  g.drawImage(motifs, 0, 0);
+  planche = g.getImageData(0, 0, c.width, c.height);
+  interfaces = ecrans;
 }
 
 /** Comme le jeu : chaque motif gris est multiplié par sa couleur, puis posé sur les précédents. */
@@ -173,17 +175,26 @@ function accueil() {
 
 function afficher() {
   if ($('question').open) $('question').close();
-  const [page, id] = location.hash.slice(1).split('/');
-  const montree = page === 'fiche' ? (id ? trouver(id) : brouillon) : null;
-  const vue = montree ? 'fiche' : page === 'editeur' ? 'editeur' : 'accueil';
-  ['accueil', 'editeur', 'fiche'].forEach((v) => { $(v).hidden = v !== vue; });
-  if (vue === 'fiche') afficherFiche(montree, !id);
+  const [page, id, numero] = location.hash.slice(1).split('/');
+  const n = Number(numero);
+  const montree = page === 'fiche' || page === 'etape' ? (id === 'brouillon' ? brouillon : trouver(id)) : null;
+  const vue = !montree ? (page === 'editeur' ? 'editeur' : 'accueil')
+    : page === 'etape' && n >= 1 && n <= montree.motifs.length + 1 ? 'etape' : 'fiche';
+  const quittee = $('etape').hidden ? 0 : etapeVue;
+  ['accueil', 'editeur', 'fiche', 'etape'].forEach((v) => { $(v).hidden = v !== vue; });
+  if (vue === 'fiche') afficherFiche(montree, id);
+  else if (vue === 'etape') afficherEtape(montree, id, Math.floor(n));
   else if (vue === 'editeur') afficherEditeur();
   else afficherAccueil();
   window.scrollTo(0, 0);
+  // De retour d'une étape : la fiche se replace dessus
+  if (vue === 'fiche' && quittee) {
+    const carte = $('etapes').querySelectorAll('button')[quittee - 1];
+    if (carte) { carte.scrollIntoView({ block: 'center' }); carte.focus({ preventScroll: true }); }
+  }
 }
 window.onpopstate = afficher;
-document.querySelectorAll('.retour').forEach((b) => { b.onclick = accueil; });
+document.querySelectorAll('.retour:not(#etape-retour)').forEach((b) => { b.onclick = accueil; });
 
 /* ---------- Mes bannières ---------- */
 
@@ -280,7 +291,7 @@ $('retirer').onclick = () => {
 };
 $('nom').oninput = () => { brouillon.nom = $('nom').value; ecrire('brouillon', brouillon); };
 $('enregistrer').onclick = enregistrer;
-$('voir-fiche').onclick = () => aller('fiche');
+$('voir-fiche').onclick = () => aller('fiche/brouillon');
 
 function change() {
   ecrire('brouillon', brouillon);
@@ -398,8 +409,8 @@ function vignette(x) {
   return v;
 }
 
-function afficherFiche(b, estBrouillon) {
-  const fiche = composer(b);
+function afficherFiche(b, id) {
+  const fiche = composer(b), estBrouillon = id === 'brouillon';
   $('fiche-nom').textContent = b.nom || nomParDefaut(b);
   dessiner($('fiche-image'), b);
   $('fiche-image').setAttribute('aria-label', decrire(b));
@@ -438,18 +449,22 @@ function afficherFiche(b, estBrouillon) {
 
   $('etapes').textContent = '';
   fiche.etapes.forEach((e, i) => {
-    const li = creer('li', 'carte'), texte = creer('div');
-    texte.appendChild(creer('h3', '', (i + 1) + '. ' + e.titre));
-    texte.appendChild(creer('p', '', e.texte));
+    const li = creer('li'), carte = creer('button', 'carte'), texte = creer('span');
+    carte.type = 'button';
+    carte.onclick = () => aller('etape/' + id + '/' + (i + 1));
+    texte.appendChild(creer('strong', '', (i + 1) + '. ' + e.titre));
+    texte.appendChild(creer('span', '', e.texte));
     if (e.motif) {
-      const place = creer('p', 'place');
+      const place = creer('span', 'place');
       place.appendChild(imageMotif(e.motif));
       place.appendChild(creer('span', '', e.place));
       texte.appendChild(place);
       texte.appendChild(creer('small', '', e.jeu));
     }
-    li.appendChild(image(b, i));
-    li.appendChild(texte);
+    texte.appendChild(creer('span', 'voir', 'Voir comme dans le jeu'));
+    carte.appendChild(image(b, i));
+    carte.appendChild(texte);
+    li.appendChild(carte);
     $('etapes').appendChild(li);
   });
 
@@ -457,5 +472,150 @@ function afficherFiche(b, estBrouillon) {
   fiche.astuces.forEach((a) => $('astuces').appendChild(creer('li', '', a)));
 }
 
-chargerPlanche().then(() => { preparerEditeur(); afficher(); })
+/* ---------- Une étape, dans l'interface du jeu ---------- */
+
+let etapeVue = 0;                // numéro de l'étape affichée
+const ZOOM = 6;                  // points du canvas par pixel du jeu
+// Rangement de interface.png
+const METIER = [0, 0, 176, 166], ETABLI = [176, 0, 176, 166];
+const CASE_MOTIF = [0, 166, 14, 14], CASE_CHOISIE = [16, 166, 14, 14], CURSEUR = [32, 166, 12, 15], CURSEUR_INACTIF = [48, 166, 12, 15], EMPLACEMENT_MOTIF = [64, 166, 16, 16];
+
+/** Image d'un item du catalogue, ou null si elle manque. */
+const item = (id) => charger('/catalogue/images/' + id + '.png').catch(() => null);
+
+/** Un écran du jeu à dessiner ; toutes les positions sont celles du jeu, en pixels du jeu. */
+function pinceauEcran(g) {
+  const poser = ([sx, sy, l, h], x, y) => {
+    g.imageSmoothingEnabled = false;
+    g.drawImage(interfaces, sx, sy, l, h, x, y, l, h);
+  };
+  const objet = (img, x, y, couleur) => {
+    g.imageSmoothingEnabled = true;
+    if (img) g.drawImage(img, x, y, 16, 16);
+    else if (couleur) { g.fillStyle = couleur; g.fillRect(x + 3, y + 3, 10, 10); }
+  };
+  /** Une bannière dans une case : penchée comme l'objet du jeu. */
+  const banniere = (b, nombre, x, y) => {
+    g.save();
+    g.translate(x + 4.6, y + 2.2);
+    g.transform(1, -0.17, 0, 1, 0, 0);
+    g.fillStyle = '#4a3820';
+    g.fillRect(3, 12, .9, 1.8);
+    g.fillRect(-.2, -.6, 7.4, .8);
+    g.imageSmoothingEnabled = false;
+    g.drawImage(image(b, nombre), 0, 0, 7, 12.2);
+    g.restore();
+  };
+  const styles = getComputedStyle(document.documentElement);
+  const repere = (n, x, y) => {
+    g.beginPath();
+    g.arc(x, y, 5, 0, Math.PI * 2);
+    g.fillStyle = styles.getPropertyValue('--accent');
+    g.fill();
+    g.lineWidth = .8;
+    g.strokeStyle = styles.getPropertyValue('--sur-accent');
+    g.stroke();
+    g.fillStyle = styles.getPropertyValue('--sur-accent');
+    g.font = 'bold 7px sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(n, x, y + .5);
+  };
+  return { poser, objet, banniere, repere };
+}
+
+/** Établi : positions de CraftingMenu. */
+function dessinerEtabli(g, b, [laine, baton]) {
+  const p = pinceauEcran(g);
+  p.poser(ETABLI, 0, 0);
+  for (let i = 0; i < 6; i++) p.objet(laine, 30 + i % 3 * 18, 17 + Math.floor(i / 3) * 18, COULEUR[b.fond].hex);
+  p.objet(baton, 48, 53, '#8a6a3a');
+  p.banniere(b, 0, 124, 35);
+  p.repere(1, 23, 25);
+  p.repere(2, 41, 61);
+  p.repere(3, 121, 32);
+}
+
+/** Métier à tisser : positions de LoomMenu et LoomScreen. */
+function dessinerMetier(g, b, rang, [teinture, objetMotif]) {
+  const p = pinceauEcran(g), x = b.motifs[rang], m = MOTIF[x.m];
+  const libres = MOTIFS.filter((y) => !y.objet), liste = m.objet ? [m] : libres;
+  // La liste montre 4 lignes : du début, ou tout en bas
+  const debut = !m.objet && m.rang >= 16 ? libres.length - 16 : 0;
+  p.poser(METIER, 0, 0);
+  p.banniere(b, rang, 13, 26);
+  p.objet(teinture, 33, 26, COULEUR[x.c].hex);
+  if (m.objet) p.objet(objetMotif, 23, 45, '#e8dfc4'); else p.poser(EMPLACEMENT_MOTIF, 23, 45);
+  p.poser(m.objet ? CURSEUR_INACTIF : CURSEUR, 119, debut ? 54 : 13);
+  let choisi = null;
+  liste.slice(debut, debut + 16).forEach((y, i) => {
+    const px = 60 + i % 4 * 14, py = 13 + Math.floor(i / 4) * 14;
+    p.poser(y === m ? CASE_CHOISIE : CASE_MOTIF, px, py);
+    g.imageSmoothingEnabled = true;
+    g.drawImage(imageMotif(y.id), px + 4, py + 2, 5, 10);
+    if (y === m) choisi = [px, py];
+  });
+  g.imageSmoothingEnabled = false;
+  g.drawImage(image(b, rang + 1), 141, 8, 20, 40);
+  p.banniere(b, rang + 1, 143, 57);
+
+  let n = 0;
+  p.repere(++n, 12, 24);
+  p.repere(++n, 50, 24);
+  if (m.objet) p.repere(++n, 21, 60);
+  if (debut) p.repere(++n, 125, 50);
+  g.lineWidth = 1.5;
+  g.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+  g.strokeRect(choisi[0], choisi[1], 14, 14);
+  if (!m.objet) p.repere(++n, choisi[0] - 1, choisi[1] - 1);
+  p.repere(++n, 140, 55);
+}
+
+/** Les gestes à faire, dans l'ordre des repères du dessin. */
+function gestes(b, n) {
+  const fond = COULEUR[b.fond];
+  if (n === 1) return [fond.laine + ' : une dans chaque case des deux rangées du haut', 'Bâton : au milieu de la rangée du bas', 'Récupérez la ' + fond.banniere.toLowerCase()];
+  const x = b.motifs[n - 2], m = MOTIF[x.m];
+  const l = ['Votre bannière' + (n === 2 ? '' : " de l'étape précédente"), COULEUR[x.c].teinture];
+  if (m.objet) l.push(m.objet.nom + ' : le motif est choisi tout seul, et cet objet vous reste');
+  else {
+    if (m.rang >= 16) l.push("Descendez la liste jusqu'en bas");
+    l.push('Cliquez sur le motif « ' + m.nom + ' »');
+  }
+  return l.concat('Récupérez la bannière');
+}
+
+function afficherEtape(b, id, n) {
+  const etape = composer(b).etapes[n - 1], total = b.motifs.length + 1, x = b.motifs[n - 2];
+  etapeVue = n;
+  $('etape-titre').textContent = n + '. ' + etape.titre;
+  $('legende').textContent = '';
+  gestes(b, n).forEach((texte, i) => {
+    const li = creer('li');
+    li.appendChild(creer('b', '', String(i + 1)));
+    li.appendChild(creer('span', '', texte));
+    $('legende').appendChild(li);
+  });
+
+  const g = $('ecran').getContext('2d');
+  $('ecran').setAttribute('aria-label', n === 1 ? "Interface de l'établi" : 'Interface du métier à tisser');
+  g.setTransform(ZOOM, 0, 0, ZOOM, 0, 0);
+  g.clearRect(0, 0, 176, 166);
+  const objets = n === 1 ? [b.fond + '_wool', 'stick'] : [x.c + '_dye'].concat(MOTIF[x.m].objet ? MOTIF[x.m].objet.id : []);
+  const page = location.hash;
+  Promise.all(objets.map(item)).then((images) => {
+    if (location.hash !== page) return;      // une autre étape a été ouverte entre-temps
+    if (n === 1) dessinerEtabli(g, b, images); else dessinerMetier(g, b, n - 2, images);
+  });
+
+  const vers = (k) => () => { history.replaceState(history.state, '', '#etape/' + id + '/' + k); afficher(); };
+  $('precedente').disabled = n === 1;
+  $('suivante').disabled = n === total;
+  $('precedente').onclick = vers(n - 1);
+  $('suivante').onclick = vers(n + 1);
+}
+$('etape-retour').onclick = () => history.back();
+
+Promise.all([charger('motifs.png'), charger('interface.png')])
+  .then((images) => { preparerImages(images); preparerEditeur(); afficher(); })
   .catch(() => annoncer("Les motifs n'ont pas pu être chargés. Fermez puis rouvrez l'outil."));

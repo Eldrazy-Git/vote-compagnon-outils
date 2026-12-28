@@ -55,14 +55,20 @@ canvas { display: block; image-rendering: pixelated; border-radius: 2px; }
 #materiel small { display: block; }
 .vignette { width: 36px; height: 36px; }
 .vignette img { display: block; width: 36px; height: 36px; object-fit: contain; }
-#etapes li { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 12px; align-items: start; margin-bottom: 8px; }
+#etapes button { width: 100%; font-weight: 400; text-align: left; line-height: 1.4; display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 12px; align-items: start; margin-bottom: 8px; }
 #etapes canvas { width: 60px; height: 120px; }
-#etapes h3 { margin: 0 0 4px; font-size: 16px; }
-#etapes p { margin: 0 0 6px; }
-#etapes .place { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: center; }
+#etapes strong, #etapes button > span > span { display: block; margin-bottom: 6px; }
+#etapes .voir { margin: 6px 0 0; color: var(--accent); font-weight: 700; }
+#etapes button .place { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: center; }
 #etapes .place canvas { width: 24px; height: 48px; }
 #astuces li { padding: 8px 0; }
 #fiche > .discret { margin-top: 16px; }
+
+/* Une étape, comme dans le jeu */
+#ecran { width: 100%; max-width: 528px; margin: 0 auto; image-rendering: auto; }
+#legende { margin: 12px 0; list-style: none; }
+#legende li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: center; padding: 5px 0; }
+#legende b { height: 28px; border-radius: 14px; background: var(--accent); color: var(--sur-accent); line-height: 28px; text-align: center; }
 
 #message { position: fixed; left: 16px; right: 16px; bottom: 76px; z-index: 3; max-width: 608px; margin: 0 auto; padding: 12px 16px; border-radius: 12px; background: var(--texte); color: var(--fond); font-weight: 700; }
 #message:empty { display: none; }

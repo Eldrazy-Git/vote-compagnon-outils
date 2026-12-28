@@ -73,10 +73,22 @@
   <h2>Matériel</h2>
   <ul id="materiel" class="carte"></ul>
   <h2>Étapes</h2>
+  <p class="discret">Touchez une étape pour la voir comme dans le jeu.</p>
   <ol id="etapes"></ol>
   <h2>Bon à savoir</h2>
   <ul id="astuces" class="carte"></ul>
   <p class="discret">Minecraft Java <span id="version"></span></p>
+</main>
+
+<main id="etape" hidden>
+  <button id="etape-retour" type="button" class="retour"><svg><use href="#i-gauche"/></svg>Fiche</button>
+  <h1 id="etape-titre"></h1>
+  <canvas id="ecran" width="1056" height="996" role="img"></canvas>
+  <ol id="legende" class="carte"></ol>
+  <div class="actions">
+    <button id="precedente" type="button">Précédente</button>
+    <button id="suivante" type="button" class="principal">Suivante</button>
+  </div>
 </main>
 
 <div id="message" role="status"></div>
