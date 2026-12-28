@@ -7,6 +7,6 @@
   "description": "Dessinez vos bannières, gardez-les et suivez la fiche pour les fabriquer en jeu.",
   "icone": "icone.png",
   "api": 1,
-  "publie": false,
+  "publie": true,
   "internet": []
 }
