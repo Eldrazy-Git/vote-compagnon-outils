@@ -1,0 +1,74 @@
+[
+ {
+  "id": "oak_planks",
+  "nom": "Planches de chêne",
+  "nom_en": "Oak Planks",
+  "categorie": "Blocs de construction",
+  "pile": 64,
+  "durabilite": null,
+  "image": "/catalogue/images/oak_planks.png"
+ },
+ {
+  "id": "stick",
+  "nom": "Bâton",
+  "nom_en": "Stick",
+  "categorie": "Ingrédients",
+  "pile": 64,
+  "durabilite": null,
+  "image": "/catalogue/images/stick.png"
+ },
+ {
+  "id": "chest",
+  "nom": "Coffre",
+  "nom_en": "Chest",
+  "categorie": "Blocs fonctionnels",
+  "pile": 64,
+  "durabilite": null,
+  "image": "/catalogue/images/chest.png"
+ },
+ {
+  "id": "oak_door",
+  "nom": "Porte en chêne",
+  "nom_en": "Oak Door",
+  "categorie": "Blocs de construction",
+  "pile": 64,
+  "durabilite": null,
+  "image": "/catalogue/images/oak_door.png"
+ },
+ {
+  "id": "ladder",
+  "nom": "Échelle",
+  "nom_en": "Ladder",
+  "categorie": "Blocs de construction",
+  "pile": 64,
+  "durabilite": null,
+  "image": "/catalogue/images/ladder.png"
+ },
+ {
+  "id": "diamond",
+  "nom": "Diamant",
+  "nom_en": "Diamond",
+  "categorie": "Ingrédients",
+  "pile": 64,
+  "durabilite": null,
+  "image": "/catalogue/images/diamond.png"
+ },
+ {
+  "id": "diamond_pickaxe",
+  "nom": "Pioche en diamant",
+  "nom_en": "Diamond Pickaxe",
+  "categorie": "Outils",
+  "pile": 1,
+  "durabilite": 1561,
+  "image": "/catalogue/images/diamond_pickaxe.png"
+ },
+ {
+  "id": "diamond_boots",
+  "nom": "Bottes en diamant",
+  "nom_en": "Diamond Boots",
+  "categorie": "Combat",
+  "pile": 1,
+  "durabilite": 429,
+  "image": "/catalogue/images/diamond_boots.png"
+ }
+]

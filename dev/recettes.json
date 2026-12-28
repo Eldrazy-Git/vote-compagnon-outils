@@ -1,0 +1,174 @@
+{
+ "chest": [
+  {
+   "type": "table",
+   "libre": false,
+   "grille": [
+    [
+     "oak_planks"
+    ],
+    [
+     "oak_planks"
+    ],
+    [
+     "oak_planks"
+    ],
+    [
+     "oak_planks"
+    ],
+    null,
+    [
+     "oak_planks"
+    ],
+    [
+     "oak_planks"
+    ],
+    [
+     "oak_planks"
+    ],
+    [
+     "oak_planks"
+    ]
+   ],
+   "quantite": 1
+  }
+ ],
+ "oak_door": [
+  {
+   "type": "table",
+   "libre": false,
+   "grille": [
+    [
+     "oak_planks"
+    ],
+    [
+     "oak_planks"
+    ],
+    null,
+    [
+     "oak_planks"
+    ],
+    [
+     "oak_planks"
+    ],
+    null,
+    [
+     "oak_planks"
+    ],
+    [
+     "oak_planks"
+    ],
+    null
+   ],
+   "quantite": 3
+  }
+ ],
+ "stick": [
+  {
+   "type": "table",
+   "libre": false,
+   "grille": [
+    [
+     "oak_planks"
+    ],
+    null,
+    null,
+    [
+     "oak_planks"
+    ],
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "quantite": 4
+  }
+ ],
+ "ladder": [
+  {
+   "type": "table",
+   "libre": false,
+   "grille": [
+    [
+     "stick"
+    ],
+    null,
+    [
+     "stick"
+    ],
+    [
+     "stick"
+    ],
+    [
+     "stick"
+    ],
+    [
+     "stick"
+    ],
+    [
+     "stick"
+    ],
+    null,
+    [
+     "stick"
+    ]
+   ],
+   "quantite": 3
+  }
+ ],
+ "diamond_boots": [
+  {
+   "type": "table",
+   "libre": false,
+   "grille": [
+    [
+     "diamond"
+    ],
+    null,
+    [
+     "diamond"
+    ],
+    [
+     "diamond"
+    ],
+    null,
+    [
+     "diamond"
+    ],
+    null,
+    null,
+    null
+   ],
+   "quantite": 1
+  }
+ ],
+ "diamond_pickaxe": [
+  {
+   "type": "table",
+   "libre": false,
+   "grille": [
+    [
+     "diamond"
+    ],
+    [
+     "diamond"
+    ],
+    [
+     "diamond"
+    ],
+    null,
+    [
+     "stick"
+    ],
+    null,
+    null,
+    [
+     "stick"
+    ],
+    null
+   ],
+   "quantite": 1
+  }
+ ]
+}

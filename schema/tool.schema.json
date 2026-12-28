@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Outil de MC - Vote Compagnon",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "nom", "version", "auteur", "description", "api", "publie"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 40, "description": "Identique au nom du dossier. Ne change jamais." },
+    "nom": { "type": "string", "minLength": 2, "maxLength": 28 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "auteur": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "description": { "type": "string", "minLength": 10, "maxLength": 140 },
+    "icone": { "type": "string", "pattern": "^[\\w-]+\\.(png|webp)$", "default": "icone.png" },
+    "api": { "type": "integer", "minimum": 1, "description": "Version du catalogue attendue par l'outil." },
+    "publie": { "type": "boolean", "description": "false : le dossier reste dans le dépôt mais n'apparaît pas dans l'application." },
+    "retire": { "type": "boolean", "default": false, "description": "true : l'application désactive l'outil chez ceux qui l'ont déjà installé." },
+    "internet": {
+      "type": "array", "maxItems": 3, "default": [],
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["domaine", "raison"],
+        "properties": {
+          "domaine": { "type": "string", "pattern": "^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,}$" },
+          "raison": { "type": "string", "minLength": 5, "maxLength": 60 }
+        }
+      }
+    }
+  }
+}

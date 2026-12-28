@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "nom": "Outils Vote Compagnon",
+  "description": "Dépôt des outils de l'application Vote Compagnon : un dossier par outil, publié sur GitHub Pages et installé depuis l'onglet Outils.",
+  "type": "autre",
+  "categorie": "Application",
+  "tags": [],
+  "favori": false,
+  "point_entree": "README.md",
+  "actions": [
+    {
+      "nom": "Vérifier",
+      "description": "Contrôle tous les outils avant publication.",
+      "commande": "python scripts/outils.py verifier",
+      "dossier": "."
+    },
+    {
+      "nom": "Essayer",
+      "description": "Ouvre les outils dans le navigateur (http://localhost:8000), avec un faux catalogue.",
+      "commande": "python scripts/outils.py servir",
+      "dossier": "."
+    }
+  ],
+  "outils_lies": [],
+  "liens": [
+    {
+      "projet": "vote-compagnon",
+      "description": "L'application télécharge index.json et les outils depuis ce dépôt ; le format et les règles de sécurité doivent rester identiques des deux côtés."
+    }
+  ]
+}

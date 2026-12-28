@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Calculateur de craft</title>
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<label for="recherche">Que voulez-vous fabriquer ?</label>
+<input id="recherche" type="search" placeholder="Porte, coffre…" autocomplete="off">
+<div id="choix"></div>
+<section id="resultat" hidden>
+  <div class="carte quantite">
+    <strong id="nom"></strong>
+    <button id="moins" type="button" aria-label="Diminuer">−</button>
+    <input id="nombre" type="text" inputmode="numeric" value="1" aria-label="Quantité">
+    <button id="plus" type="button" aria-label="Augmenter">+</button>
+  </div>
+  <h2>Il vous faut</h2>
+  <div id="besoins"></div>
+</section>
+<p id="message" role="status">Chargement du catalogue…</p>
+<script src="script.js"></script>
+</body>
+</html>

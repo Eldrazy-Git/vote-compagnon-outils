@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "id": "mon-outil",
+  "nom": "Mon outil",
+  "version": "1.0.0",
+  "auteur": "Votre pseudo",
+  "description": "Une phrase qui dit à quoi sert l'outil.",
+  "icone": "icone.png",
+  "api": 1,
+  "publie": false,
+  "internet": []
+}

@@ -1,0 +1,74 @@
+# Outils de MC - Vote Compagnon
+
+Un dossier par outil. Après chaque fusion dans `main`, les outils publiés apparaissent dans la bibliothèque de l'application.
+
+## Mise en service (une seule fois)
+
+1. Créez un dépôt GitHub **public** et envoyez-y ces fichiers.
+2. **Settings › Pages** : choisissez la source **GitHub Actions**.
+3. **Settings › Rules** : protégez `main`. Exigez une pull request, votre approbation (« Code Owners ») et la vérification `verifier`.
+4. Activez la double authentification sur votre compte.
+
+L'adresse lue par l'application est `https://eldrazy-git.github.io/vote-compagnon-outils/index.json`. Elle est fixée dans le code (`tools/ToolLibrary.kt`) : ne renommez pas ce dépôt.
+
+## Créer un outil
+
+1. Copiez `modele/` dans `outils/mon-outil/`. Le nom du dossier est l'identifiant : minuscules, chiffres et tirets.
+2. Remplissez `tool.json` et remplacez `icone.png` (192 × 192).
+3. Testez : `python scripts/outils.py servir`, puis ouvrez http://localhost:8000.
+4. Vérifiez : `python scripts/outils.py verifier`.
+5. Ouvrez une pull request.
+
+| Champ de `tool.json` | Rôle |
+|---|---|
+| `version` | À augmenter à chaque changement, sinon l'application ne propose pas la mise à jour |
+| `publie` | `false` : reste dans le dépôt, invisible dans l'application |
+| `retire` | `true` : désactivé chez tous ceux qui l'ont installé |
+| `api` | Version du catalogue attendue (actuellement 1) |
+| `internet` | Domaines contactés, avec la raison affichée à l'utilisateur. Vide : aucun accès |
+
+### Téléphones anciens
+
+L'application fonctionne dès Android 10, avec un moteur web parfois jamais mis à jour (Chrome 74). Un outil ne doit donc pas utiliser `?.`, `??`, `replaceAll`, `replaceChildren`, `.at()`, ni en CSS `inset`, `aspect-ratio` ou `gap` dans un `display: flex` (`gap` marche dans un `display: grid`).
+
+## Ce qu'un outil peut lire
+
+| Adresse | Contenu |
+|---|---|
+| `/catalogue/infos.json` | `api`, `minecraft`, `langue` |
+| `/catalogue/items.json` | Liste : `id`, `nom`, `nom_en`, `categorie`, `pile`, `durabilite` (ou `null`), `image` |
+| `/catalogue/recettes.json` | Par `id` : liste de recettes, avec `type`, `libre`, `quantite` et `grille` |
+| `/catalogue/images/<id>.png` | Image de l'item |
+| `/theme.css` | Couleurs et police du thème choisi par l'utilisateur |
+
+`grille` contient 9 cases, de gauche à droite puis de haut en bas. Une case vaut `null` ou la liste des items acceptés.
+
+Les variantes d'un item ont un `id` avec un point : `potion.swiftness`, `enchanted_book.mending`. L'image peut être au format WebP malgré son nom en `.png` : utilisez-la dans une balise `img`. Un item sans image donne une erreur 404.
+
+| `type` | Cases de `grille` |
+|---|---|
+| `table` | L'établi. `libre` à `true` : l'ordre ne compte pas |
+| `four`, `haut_fourneau`, `fumoir`, `feu_de_camp`, `tailleur_de_pierre` | 0 : l'ingrédient |
+| `forge` | 0 : modèle, 1 : objet, 2 : matériau |
+| `alambic` | 0 à 2 : fioles, 3 : ingrédient |
+
+Les recettes de l'établi viennent en premier. Celles dont le résultat dépend de l'objet (teinture, réparation, feux d'artifice, motifs d'armure…) sont absentes.
+
+`localStorage` fonctionne. Il est propre à chaque outil et effacé à la désinstallation.
+
+## Ce qui est refusé
+
+- Le code chargé depuis Internet, `eval`, les iframes et les service workers. Les bibliothèques vont dans le dossier.
+- Un domaine non déclaré, `http://`, une adresse IP.
+- Un champ de mot de passe.
+- WebRTC, les cookies, la position, la caméra, le micro, les téléchargements et le choix de fichier : l'application les bloque.
+- Plus de 5 Mo ou de 200 fichiers.
+
+La vérification automatique attrape les erreurs courantes. **Elle ne remplace pas la relecture du code.**
+
+## Avant d'accepter une pull request
+
+- Lisez tout le code. Refusez ce qui est compressé ou illisible.
+- Vérifiez à quoi sert chaque domaine et quelles données partent.
+- Lancez l'outil avec `servir`.
+- Refusez les changements dans `scripts/` ou `.github/` venant de quelqu'un d'autre, sauf si vous les comprenez.

@@ -1,0 +1,19 @@
+body { padding: 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+label, h2 { font-weight: 700; font-size: 18px; margin: 0; }
+input { height: 52px; border: 0; border-radius: 12px; background: var(--carte); color: var(--texte); padding: 0 14px; font: inherit; font-size: 17px; }
+#choix { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 8px; }
+#choix button { height: 64px; padding: 0; border: 3px solid transparent; border-radius: 11px; background: var(--case); }
+#choix button[aria-pressed="true"] { border-color: var(--accent); }
+img { width: 42px; height: 42px; image-rendering: pixelated; vertical-align: middle; }
+section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+section[hidden] { display: none; }
+.carte { background: var(--carte); border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; }
+.carte > * + * { margin-left: 12px; }
+.quantite strong { flex: 1; }
+.quantite button { width: 44px; height: 44px; border: 0; border-radius: 11px; background: var(--relief); color: var(--texte); font-size: 22px; }
+.quantite input { width: 58px; height: 44px; padding: 0; text-align: center; background: transparent; }
+#besoins { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+#besoins .carte > span { flex: 1; }
+#besoins small { display: block; color: var(--discret); font-size: 14px; }
+#besoins b { font-size: 24px; }
+#message:empty { display: none; }

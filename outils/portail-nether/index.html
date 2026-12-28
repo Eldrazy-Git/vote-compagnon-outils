@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Portail du Nether</title>
+<link rel="stylesheet" href="/theme.css">
+<style>
+  body { padding: 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .sens, .xz { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  button, input { width: 100%; box-sizing: border-box; height: 52px; border: 0; border-radius: 12px; background: var(--carte); color: var(--texte); font: inherit; font-weight: 700; }
+  input { padding: 0 14px; font-size: 18px; }
+  button[aria-pressed="true"] { background: var(--accent); color: var(--sur-accent); }
+  label { font-weight: 700; }
+  output { display: block; background: var(--carte); border-radius: 16px; padding: 20px; font-size: 30px; font-weight: 800; }
+  small { display: block; font-size: 15px; font-weight: 400; color: var(--discret); }
+</style>
+</head>
+<body>
+<div class="sens">
+  <button type="button" data-sens="nether" aria-pressed="true">Depuis l'Overworld</button>
+  <button type="button" data-sens="overworld" aria-pressed="false">Depuis le Nether</button>
+</div>
+<div class="xz">
+  <label>X <input id="x" inputmode="numeric" value="800"></label>
+  <label>Z <input id="z" inputmode="numeric" value="-240"></label>
+</div>
+<output><small id="ou"></small><span id="res"></span></output>
+<script>
+  let sens = 'nether';
+  const $ = (id) => document.getElementById(id);
+  const conv = (v) => { const n = parseInt(v, 10) || 0; return sens === 'nether' ? Math.floor(n / 8) : n * 8; };
+  const calculer = () => { $('ou').textContent = sens === 'nether' ? 'Dans le Nether' : "Dans l'Overworld"; $('res').textContent = `X ${conv($('x').value)}  Z ${conv($('z').value)}`; };
+  document.querySelectorAll('[data-sens]').forEach((b) => { b.onclick = () => { sens = b.dataset.sens; document.querySelectorAll('[data-sens]').forEach((c) => c.setAttribute('aria-pressed', c === b)); calculer(); }; });
+  $('x').oninput = $('z').oninput = calculer;
+  calculer();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "id": "portail-nether",
+  "nom": "Portail du Nether",
+  "version": "1.0.0",
+  "auteur": "MC - Vote Compagnon",
+  "description": "Convertit les coordonnées entre l'Overworld et le Nether.",
+  "api": 1,
+  "publie": true
+}
