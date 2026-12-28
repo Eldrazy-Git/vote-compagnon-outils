@@ -1,0 +1,35 @@
+[hidden] { display: none !important; }
+main { max-width: 640px; margin: 0 auto; padding: 16px; }
+h2 { font-size: 18px; margin: 24px 0 8px; }
+p { margin: 0 0 12px; }
+label { display: block; margin: 12px 0 4px; font-weight: 700; }
+.discret, small { color: var(--discret); font-size: 15px; }
+.carte { background: var(--carte); border-radius: 16px; padding: 12px; }
+button, select, input { width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: var(--relief); color: var(--texte); font: inherit; }
+button { padding: 8px 12px; font-weight: 700; }
+select, input[type=text] { padding: 0 12px; border: 1px solid var(--ligne); }
+input[type=range] { height: 48px; margin: 0; background: none; }
+.vignette, .vignette img { display: block; width: 48px; height: 48px; }
+.vignette img { object-fit: contain; }
+.onglets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.onglets [aria-pressed=true] { background: var(--accent); color: var(--sur-accent); }
+.objet { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: center; }
+
+#fiche { margin: 16px 0 0; }
+#fiche dt { color: var(--discret); font-size: 15px; }
+#fiche dd { margin: 0 0 8px; font-weight: 700; }
+#fiche dd small { display: block; font-weight: 400; }
+#fiche .fort { font-size: 24px; line-height: 1.2; }
+
+#graphique svg { display: block; width: 100%; height: 400px; touch-action: pan-y; }
+#graphique text { fill: var(--discret); font-size: 14px; }
+#graphique .grille { stroke: var(--ligne); }
+#graphique .aire { fill: var(--accent); }
+#graphique .repere { stroke: var(--valide); stroke-width: 2; }
+#valeur { min-height: 1.4em; font-weight: 700; }
+
+#classement { margin: 0 0 12px; padding: 0; list-style: none; }
+#classement li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: center; margin-bottom: 8px; }
+#classement strong, #classement small { display: block; }
+.barre { display: block; height: 8px; margin-top: 4px; border-radius: 4px; background: var(--case); }
+.barre span { display: block; height: 8px; min-width: 2px; border-radius: 4px; background: var(--accent); }

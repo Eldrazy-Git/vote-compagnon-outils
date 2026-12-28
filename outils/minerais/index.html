@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Minerais</title>
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="onglets" role="group" aria-label="Recherche">
+    <button id="onglet-minerai" type="button">Par minerai</button>
+    <button id="onglet-hauteur" type="button">Par hauteur</button>
+  </div>
+
+  <section id="minerai">
+    <label for="choix">Minerai</label>
+    <div class="objet"><span id="image" class="vignette"></span><select id="choix"></select></div>
+    <div id="bloc-zone"><label for="zone">Biome</label><select id="zone"></select></div>
+    <dl id="fiche" class="carte"></dl>
+    <h2 id="titre-graphique">Répartition selon la hauteur</h2>
+    <p class="discret">Plus la forme est large, plus le minerai est fréquent. Touchez une hauteur pour voir sa valeur.</p>
+    <div id="graphique" class="carte"></div>
+    <label for="lecture">Hauteur Y lue sur le graphique</label>
+    <input id="lecture" type="range">
+    <p id="valeur" role="status"></p>
+    <p id="grand-filon" class="discret"></p>
+  </section>
+
+  <section id="hauteur" hidden>
+    <div id="mondes" class="onglets" role="group" aria-label="Dimension">
+      <button id="surface" type="button">Surface</button>
+      <button id="nether" type="button">Nether</button>
+    </div>
+    <label for="y">Votre hauteur Y</label>
+    <input id="y" type="text" inputmode="text" autocomplete="off" maxlength="4" aria-describedby="aide-y">
+    <p id="aide-y" class="discret"></p>
+    <label for="curseur-y">Régler la hauteur</label>
+    <input id="curseur-y" type="range">
+    <label for="biome">Biome</label>
+    <select id="biome"></select>
+    <h2>Minerais à cette hauteur</h2>
+    <p id="avis" class="discret"></p>
+    <ol id="classement"></ol>
+  </section>
+
+  <p class="discret">Valeurs calculées avec les règles de création du monde, en supposant de la roche partout. Les grottes en retirent une partie : le diamant, le charbon, l'or, le lapis-lazuli et les débris antiques se posent moins, ou pas du tout, au bord du vide.</p>
+  <p class="discret">Minecraft Java <span id="version"></span>. Affichez votre hauteur en jeu avec F3.</p>
+</main>
+<script src="donnees.js"></script>
+<script src="calcul.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
