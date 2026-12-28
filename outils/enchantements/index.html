@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Ordre des enchantements</title>
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <label for="objet">Objet à enchanter</label>
+  <div class="objet">
+    <span id="image-objet" class="vignette"></span>
+    <select id="objet"></select>
+  </div>
+  <p class="discret">L'objet est neuf et chaque livre porte un seul enchantement, déjà au niveau voulu.</p>
+
+  <h2 id="titre-choix">Enchantements voulus</h2>
+  <ul id="choix" class="carte" aria-labelledby="titre-choix"></ul>
+  <button id="effacer" type="button">Tout effacer</button>
+
+  <h2>Fusions à l'enclume</h2>
+  <p id="vide" class="discret">Cochez au moins un enchantement.</p>
+  <section id="resume" class="carte" role="status">
+    <strong id="total"></strong>
+    <span id="detail"></span>
+  </section>
+  <p id="alerte" class="alerte" role="alert"></p>
+  <ol id="etapes"></ol>
+  <p id="conseil" class="discret">Le coût est le nombre de niveaux à avoir au moment de l'étape. Vous pouvez regagner des niveaux entre deux étapes. Renommer l'objet coûte en plus et n'est pas compté.</p>
+  <p class="discret">Minecraft Java <span id="version"></span></p>
+</main>
+<script src="donnees.js"></script>
+<script src="calcul.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
