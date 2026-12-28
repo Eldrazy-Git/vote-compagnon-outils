@@ -1,0 +1,70 @@
+[hidden] { display: none !important; }
+main { max-width: 640px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 24px; line-height: 1.2; margin: 8px 0 16px; overflow-wrap: break-word; }
+h2 { font-size: 18px; margin: 24px 0 8px; }
+p { margin: 0 0 12px; }
+label { display: block; margin-bottom: 4px; font-weight: 700; }
+.discret, small { color: var(--discret); font-size: 15px; }
+.carte { background: var(--carte); border-radius: 16px; padding: 12px; }
+
+button, input { min-height: 48px; border: 0; border-radius: 12px; background: var(--relief); color: var(--texte); font: inherit; }
+button { padding: 8px 12px; font-weight: 700; word-break: break-word; }
+button:disabled { opacity: .4; cursor: default; }
+input { width: 100%; padding: 0 14px; background: var(--carte); border: 1px solid var(--ligne); }
+.principal { background: var(--accent); color: var(--sur-accent); }
+svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+canvas { display: block; image-rendering: pixelated; border-radius: 2px; }
+.retour { padding: 8px 12px 8px 4px; margin: -8px 0 4px -4px; background: none; }
+
+/* Accueil */
+#nouvelle { width: 100%; margin-bottom: 16px; }
+.brouillon { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; margin-bottom: 16px; text-align: left; }
+.brouillon canvas { width: 30px; height: 60px; }
+.brouillon small { display: block; font-weight: 400; overflow-wrap: break-word; }
+#liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; }
+#liste button { min-width: 0; padding: 12px 8px; background: var(--carte); font-size: 15px; line-height: 1.25; overflow-wrap: break-word; }
+#liste canvas { width: 60px; height: 120px; margin: 0 auto 8px; }
+
+/* Éditeur */
+#editeur { padding-bottom: 0; }
+#apercu { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 12px; align-items: center; margin-top: 12px; border: 1px solid var(--ligne); }
+#grande { width: 90px; height: 180px; }
+#etat { min-height: 42px; margin-bottom: 8px; font-size: 15px; line-height: 21px; font-weight: 700; }
+#calques { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+#calques button { height: 52px; padding: 0; background: var(--case); font-size: 13px; }
+#calques canvas { width: 20px; height: 40px; margin: 0 auto; }
+.ordre { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.ordre button { padding: 0; }
+#couleurs { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+#couleurs button { padding: 0; border: 1px solid var(--discret); }
+.motifs { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; }
+.motifs button { padding: 6px 0; background: var(--case); }
+.motifs canvas { width: 30px; height: 60px; margin: 0 auto; }
+#calques button[aria-pressed="true"], #couleurs button[aria-pressed="true"], .motifs button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--fond), 0 0 0 5px var(--accent); }
+.barre { position: sticky; bottom: 0; z-index: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 24px -16px 0; padding: 8px 16px; background: var(--fond); border-top: 1px solid var(--ligne); }
+/* L'aperçu reste visible pendant le choix, sauf si l'écran est trop bas */
+@media (min-height: 520px) { #apercu { position: sticky; top: 4px; z-index: 2; } }
+
+/* Fiche */
+#fiche-image { width: 120px; height: 240px; margin: 0 auto 16px; }
+.actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(8em, 1fr)); gap: 8px; }
+#materiel, #etapes, #astuces { margin: 0; list-style: none; }
+#etapes { padding: 0; }
+#materiel li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; }
+#materiel li + li, #astuces li + li { border-top: 1px solid var(--ligne); }
+#materiel small { display: block; }
+.vignette { width: 36px; height: 36px; }
+.vignette img { display: block; width: 36px; height: 36px; object-fit: contain; }
+#etapes li { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 12px; align-items: start; margin-bottom: 8px; }
+#etapes canvas { width: 60px; height: 120px; }
+#etapes h3 { margin: 0 0 4px; font-size: 16px; }
+#etapes p { margin: 0 0 6px; }
+#etapes .place { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: center; }
+#etapes .place canvas { width: 24px; height: 48px; }
+#astuces li { padding: 8px 0; }
+#fiche > .discret { margin-top: 16px; }
+
+#message { position: fixed; left: 16px; right: 16px; bottom: 76px; z-index: 3; max-width: 608px; margin: 0 auto; padding: 12px 16px; border-radius: 12px; background: var(--texte); color: var(--fond); font-weight: 700; }
+#message:empty { display: none; }
+dialog { width: calc(100% - 32px); max-width: 420px; padding: 20px; border: 1px solid var(--ligne); border-radius: 16px; background: var(--carte); color: var(--texte); }
+dialog::backdrop { background: rgba(0, 0, 0, .6); }

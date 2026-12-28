@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Atelier de bannières</title>
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Icônes, reprises avec <use> -->
+<svg hidden>
+  <symbol id="i-gauche" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-droite" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-corbeille" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<main id="accueil" hidden>
+  <h1>Mes bannières</h1>
+  <button id="nouvelle" type="button" class="principal">Créer une bannière</button>
+  <button id="reprendre" type="button" class="carte brouillon">
+    <canvas width="20" height="40"></canvas>
+    <span><strong>Reprendre</strong><small></small></span>
+  </button>
+  <p id="vide" class="discret">Vos bannières enregistrées apparaîtront ici, chacune avec sa fiche de fabrication.</p>
+  <div id="liste"></div>
+</main>
+
+<main id="editeur" hidden>
+  <button type="button" class="retour"><svg><use href="#i-gauche"/></svg>Mes bannières</button>
+  <label for="nom">Nom de la bannière</label>
+  <input id="nom" type="text" maxlength="40" autocomplete="off">
+
+  <div id="apercu" class="carte">
+    <canvas id="grande" width="20" height="40" role="img"></canvas>
+    <div>
+      <p id="etat" role="status"></p>
+      <div id="calques" role="group" aria-label="Fond et motifs, dans l'ordre de pose"></div>
+      <div class="ordre">
+        <button id="avant" type="button" aria-label="Poser ce motif plus tôt"><svg><use href="#i-gauche"/></svg></button>
+        <button id="apres" type="button" aria-label="Poser ce motif plus tard"><svg><use href="#i-droite"/></svg></button>
+        <button id="retirer" type="button" aria-label="Retirer ce motif"><svg><use href="#i-corbeille"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="titre-couleurs">Couleur</h2>
+  <div id="couleurs" role="group" aria-labelledby="titre-couleurs"></div>
+  <h2 id="titre-libres">Motifs</h2>
+  <div id="libres" class="motifs" role="group" aria-labelledby="titre-libres"></div>
+  <h2 id="titre-objets">Motifs avec un objet</h2>
+  <p class="discret">Il faut posséder l'objet « Motif » correspondant. Il n'est pas consommé.</p>
+  <div id="objets" class="motifs" role="group" aria-labelledby="titre-objets"></div>
+
+  <div class="barre">
+    <button id="enregistrer" type="button" class="principal">Enregistrer</button>
+    <button id="voir-fiche" type="button">Voir la fiche</button>
+  </div>
+</main>
+
+<main id="fiche" hidden>
+  <button type="button" class="retour"><svg><use href="#i-gauche"/></svg>Mes bannières</button>
+  <h1 id="fiche-nom"></h1>
+  <canvas id="fiche-image" width="20" height="40" role="img"></canvas>
+  <div class="actions">
+    <button id="modifier" type="button" class="principal">Modifier</button>
+    <button id="copier" type="button">Copier la fiche</button>
+    <button id="dupliquer" type="button">Dupliquer</button>
+    <button id="supprimer" type="button">Supprimer</button>
+  </div>
+  <h2>Matériel</h2>
+  <ul id="materiel" class="carte"></ul>
+  <h2>Étapes</h2>
+  <ol id="etapes"></ol>
+  <h2>Bon à savoir</h2>
+  <ul id="astuces" class="carte"></ul>
+  <p class="discret">Minecraft Java <span id="version"></span></p>
+</main>
+
+<div id="message" role="status"></div>
+
+<dialog id="question">
+  <p></p>
+  <div class="actions">
+    <button id="non" type="button">Annuler</button>
+    <button id="oui" type="button" class="principal"></button>
+  </div>
+</dialog>
+
+<script src="donnees.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
