@@ -1,0 +1,56 @@
+[hidden] { display: none !important; }
+main { max-width: 640px; margin: 0 auto; padding: 16px; }
+label, .etiquette { display: block; margin-bottom: 4px; font-weight: 700; }
+small { color: var(--discret); font-size: 15px; }
+.carte { background: var(--carte); border-radius: 16px; padding: 12px; }
+
+button, select, .champ input { min-height: 48px; border: 0; border-radius: 12px; background: var(--relief); color: var(--texte); font: inherit; }
+button { padding: 8px 12px; font-weight: 700; word-break: break-word; }
+button:disabled { opacity: .4; cursor: default; }
+button[aria-pressed="true"], .principal { background: var(--accent); color: var(--sur-accent); }
+select, .champ input { width: 100%; background: var(--carte); border: 1px solid var(--ligne); }
+select { padding: 0 12px; }
+svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+
+.champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); gap: 12px; margin-top: 12px; }
+.champs:empty { display: none; }
+.champ > div { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 4px; }
+.champ button { padding: 0; }
+.champ input { padding: 0 4px; text-align: center; font-weight: 700; }
+.champ input[aria-invalid="true"] { border: 2px solid var(--erreur, #e07a6a); }
+.champ small { display: block; margin-top: 4px; }
+.choix { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.case { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: center; min-height: 48px; margin: 0; }
+.case input { width: 24px; height: 24px; margin: 0; }
+#ligne-ouverte { margin-top: 8px; font-weight: 400; }
+
+#resume { margin: 12px 0; }
+#resume strong { display: block; font-size: 24px; line-height: 1.2; }
+#resume small { display: block; }
+
+.couche { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 8px; align-items: center; text-align: center; font-weight: 700; }
+.couche small { display: block; font-weight: 400; }
+#curseur { width: 100%; height: 48px; margin: 0; }
+#vue { overflow: auto; border-radius: 12px; background: var(--case); border: 1px solid var(--ligne); }
+#espace { position: relative; }
+#plan { display: block; position: sticky; top: 0; left: 0; }
+.zoom { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 8px; margin-top: 8px; }
+.legende { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 4px 12px; margin: 12px 0; padding: 0; list-style: none; font-size: 15px; }
+.legende li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; align-items: center; }
+.legende i { height: 18px; border-radius: 3px; }
+.bloc { background: var(--accent); }
+.sous { background: var(--accent); opacity: .3; }
+.centre { background: var(--valide); }
+.trait { border-left: 3px solid var(--discret); margin-left: 8px; border-radius: 0 !important; }
+
+#avancement { margin: 12px 0; }
+summary { min-height: 48px; padding: 12px 0; font-weight: 700; cursor: pointer; }
+#liste { margin: 0 0 12px; padding: 0; list-style: none; }
+#liste li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 4px; border-top: 1px solid var(--ligne); align-items: center; }
+#liste input { width: 24px; height: 24px; margin: 12px; }
+#liste button { background: none; text-align: left; font-weight: 400; }
+#liste button[aria-current="true"] { font-weight: 700; color: var(--accent); }
+#decocher { width: 100%; }
+dialog { width: calc(100% - 32px); max-width: 420px; padding: 20px; border: 1px solid var(--ligne); border-radius: 16px; background: var(--carte); color: var(--texte); }
+dialog p { margin: 0; }
+dialog::backdrop { background: rgba(0, 0, 0, .6); }

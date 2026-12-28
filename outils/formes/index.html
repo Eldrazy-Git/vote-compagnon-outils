@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Formes géométriques</title>
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <label for="forme">Forme</label>
+  <select id="forme">
+    <optgroup label="À plat">
+      <option value="cercle">Cercle</option>
+      <option value="ellipse">Ellipse</option>
+      <option value="polygone">Polygone régulier</option>
+      <option value="etoile">Étoile</option>
+    </optgroup>
+    <optgroup label="En volume">
+      <option value="sphere">Sphère</option>
+      <option value="ellipsoide">Ellipsoïde</option>
+      <option value="dome">Dôme</option>
+      <option value="cylindre">Cylindre</option>
+      <option value="cone">Cône</option>
+      <option value="pyramide">Pyramide</option>
+      <option value="tore">Tore (anneau)</option>
+    </optgroup>
+  </select>
+
+  <div id="champs" class="champs"></div>
+
+  <div class="choix" role="group" aria-label="Remplissage">
+    <button id="pleine" type="button">Pleine</button>
+    <button id="creuse" type="button">Creuse</button>
+  </div>
+  <div id="paroi" class="champs"></div>
+  <label id="ligne-ouverte" class="case"><input id="ouverte" type="checkbox"><span></span></label>
+
+  <section id="resume" class="carte" role="status">
+    <strong id="total"></strong>
+    <span id="piles"></span>
+    <small id="taille"></small>
+  </section>
+
+  <div id="couches">
+    <div class="couche">
+      <button id="dessous" type="button" aria-label="Couche en dessous"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+      <div id="titre-couche" role="status"></div>
+      <button id="dessus" type="button" aria-label="Couche au-dessus"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+    </div>
+    <input id="curseur" type="range" min="1" value="1" aria-label="Numéro de la couche">
+  </div>
+
+  <div id="vue" tabindex="0" aria-label="Plan vu de dessus">
+    <div id="espace"><canvas id="plan" role="img"></canvas></div>
+  </div>
+  <div class="zoom">
+    <button id="moins" type="button" aria-label="Réduire le plan"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button id="entier" type="button">Tout voir</button>
+    <button id="plus" type="button" aria-label="Agrandir le plan"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+  <ul class="legende">
+    <li><i class="bloc"></i>Bloc à poser</li>
+    <li><i class="centre"></i><span id="centre"></span></li>
+    <li id="legende-dessous"><i class="sous"></i>Couche du dessous, déjà posée</li>
+    <li id="legende-traits"><i class="trait"></i>Trait épais tous les 5 blocs</li>
+  </ul>
+
+  <section id="suivi">
+    <label class="case carte"><input id="faite" type="checkbox"><span id="texte-faite"></span></label>
+    <p id="avancement" role="status"></p>
+    <details>
+      <summary>Toutes les couches</summary>
+      <ol id="liste"></ol>
+      <button id="decocher" type="button">Tout décocher</button>
+    </details>
+  </section>
+</main>
+
+<dialog id="question">
+  <p>Décocher toutes les couches de cette forme ?</p>
+  <div class="choix">
+    <button id="non" type="button">Annuler</button>
+    <button id="oui" type="button" class="principal">Tout décocher</button>
+  </div>
+</dialog>
+
+<script src="calcul.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
