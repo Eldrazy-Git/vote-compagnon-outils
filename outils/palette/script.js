@@ -38,7 +38,7 @@ function vignette(id) {
   return v;
 }
 const vider = (e) => { e.textContent = ''; return e; };
-const sansAccent = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const sansAccent = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/œ/g, 'oe');
 
 /** Trois curseurs et un code, pour choisir une couleur. Renvoie la fonction qui change la couleur affichée. */
 function reglage(boite, prefixe, quand) {
