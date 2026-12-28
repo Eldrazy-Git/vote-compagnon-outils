@@ -94,7 +94,7 @@ def main():
     items, recettes, icones = catalogue()
     fixes = {"/catalogue/items.json": items, "/catalogue/recettes.json": recettes}
     if anglais:
-        fixes["/catalogue/infos.json"] = {"api": 1, "minecraft": "26.3", "langue": "en"}
+        fixes["/catalogue/infos.json"] = {"api": 1, "minecraft": "26.3", "langue": "en", "ouvrir": True}
     fixes = {k: json.dumps(v, ensure_ascii=False).encode() for k, v in fixes.items()}
 
     class Serveur(outils.Serveur):

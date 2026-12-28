@@ -15,7 +15,8 @@
 .fo-tete p { margin: 0; color: var(--discret); font-size: 15px; }
 .fo-image { display: block; height: 88px; padding: 12px; border-radius: 16px; background: var(--case); }
 .fo-image img { display: block; width: 64px; height: 64px; object-fit: contain; }
-#fiche-objet .fo-action { display: block; width: 100%; margin-bottom: 8px; padding: 8px 12px; background: var(--accent); color: var(--sur-accent); }
+#fiche-objet .fo-action { display: block; width: 100%; min-height: 48px; margin-bottom: 8px; padding: 12px; border-radius: 12px; background: var(--accent); color: var(--sur-accent); font-weight: 700; line-height: 24px; text-align: center; text-decoration: none; }
+#fiche-objet .fo-seconde { background: var(--relief); color: var(--texte); }
 #fiche-objet h3 { margin: 24px 0 8px; font-size: 18px; }
 #fiche-objet ul { margin: 0; padding: 0; list-style: none; }
 .fo-recette { margin-bottom: 8px; padding: 12px; border-radius: 16px; background: var(--carte); }

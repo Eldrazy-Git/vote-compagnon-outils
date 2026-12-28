@@ -186,6 +186,8 @@ class Serveur(http.server.BaseHTTPRequestHandler):
         if not parties:
             liens = "".join(f'<li><a href="/{d.name}/">{d.name}</a></li>' for d in dossiers())
             return self.envoyer(f"<!doctype html><meta name=viewport content='width=device-width'><h1>Outils</h1><ul>{liens}</ul>".encode(), "text/html")
+        if parties[:2] == ["catalogue", "ouvrir"]:
+            return self.envoyer("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><p>Dans l'application, la fiche de l'objet s'ouvre ici dans le catalogue. <a href='javascript:history.back()'>Retour à l'outil</a>".encode(), "text/html")
         if parties[0] in ("catalogue", "theme.css"):
             base, reste = DEV, ("theme.css" if parties[0] == "theme.css" else "/".join(parties[1:]))
         else:

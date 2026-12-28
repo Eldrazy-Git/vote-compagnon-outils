@@ -35,7 +35,7 @@ L'application fonctionne dès Android 10, avec un moteur web parfois jamais mis 
 
 | Adresse | Contenu |
 |---|---|
-| `/catalogue/infos.json` | `api`, `minecraft`, `langue` |
+| `/catalogue/infos.json` | `api`, `minecraft`, `langue`, `ouvrir` |
 | `/catalogue/items.json` | Liste : `id`, `nom`, `nom_en`, `categorie`, `pile`, `durabilite` (ou `null`), `image` |
 | `/catalogue/recettes.json` | Par `id` : liste de recettes, avec `type`, `libre`, `quantite` et `grille` |
 | `/catalogue/images/<id>.png` | Image de l'item |
@@ -54,7 +54,11 @@ Les variantes d'un item ont un `id` avec un point : `potion.swiftness`, `enchant
 
 Les recettes de l'établi viennent en premier. Celles dont le résultat dépend de l'objet (teinture, réparation, feux d'artifice, motifs d'armure…) sont absentes.
 
-`langue` vaut `fr` ou `en`. Pour afficher les noms dans cette langue et ouvrir la fiche d'un objet au toucher, copiez `fiche.js` et `fiche.css` d'un outil existant (mode d'emploi en haut de `fiche.js`).
+`langue` vaut `fr` ou `en`, selon le tri choisi dans l'onglet Catalogue. Elle peut changer pendant que l'outil est ouvert : relisez `infos.json` quand la page redevient visible.
+
+Si `ouvrir` vaut `true`, un lien `<a href="/catalogue/ouvrir/<id>">` ouvre la fiche de l'item dans le catalogue de l'application ; Retour ramène à l'outil, dans l'état où il était. L'utilisateur doit toucher le lien lui-même, sans `?` ni `#` dans l'adresse. `ouvrir` est absent des versions plus anciennes : n'affichez pas le lien.
+
+Pour afficher les noms dans cette langue et ouvrir la fiche d'un objet au toucher, copiez `fiche.js` et `fiche.css` d'un outil existant (mode d'emploi en haut de `fiche.js`).
 
 `localStorage` fonctionne. Il est propre à chaque outil et effacé à la désinstallation.
 

@@ -14,7 +14,7 @@ const Catalogue = (() => {
   };
   const RECETTES_VUES = 4, UTILISATIONS_VUES = 24;
   const objets = {};
-  let langue = 'fr', chargement = null, recettes = null, utilisations = null;
+  let langue = 'fr', langueCatalogue = null, ouvrable = false, chargement = null, recettes = null, utilisations = null;
 
   const creer = (balise, classe, texte) => {
     const e = document.createElement(balise);
@@ -23,7 +23,7 @@ const Catalogue = (() => {
     if (texte) e.textContent = texte;
     return e;
   };
-  const json = (f) => fetch('/catalogue/' + f).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
+  const json = (f) => fetch('/catalogue/' + f, f === 'infos.json' ? { cache: 'no-store' } : {}).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
   const connu = (id) => objets.hasOwnProperty(id);
   const nom = (id, secours) => (connu(id) ? objets[id].nom : secours || id);
 
@@ -55,19 +55,31 @@ const Catalogue = (() => {
   function items() {
     if (!chargement) {
       chargement = Promise.all([json('items.json'), json('infos.json').catch(() => ({}))]).then((r) => {
-        choisirLangue(r[1].langue === 'en' ? 'en' : 'fr');
+        langueCatalogue = langueDe(r[1]);
+        ouvrable = r[1].ouvrir === true;                   // absent des anciennes versions de l'application
+        choisirLangue(langueCatalogue);
         r[0].forEach((i) => {
           const fr = i.nom, en = i.nom_en || i.nom;
           i.nom = langue === 'en' ? en : fr;
           i.autre = langue === 'en' ? fr : en;
           objets[i.id] = i;
         });
+        // Page rechargée pendant qu'une fiche était ouverte : on la rouvre
+        const p = pile();
+        if (p.length && connu(p[p.length - 1])) { preparer(); montrer(p[p.length - 1]); boite.showModal(); }
         return r[0];
       });
       chargement.catch(() => { chargement = null; });      // un nouvel essai reste possible
     }
     return chargement;
   }
+
+  const langueDe = (infos) => (infos.langue === 'en' ? 'en' : 'fr');
+  // L'outil reste ouvert derrière le catalogue : au retour, la langue a pu y être changée
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !langueCatalogue) return;
+    json('infos.json').then((i) => { if (langueDe(i) !== langueCatalogue) location.reload(); }).catch(() => {});
+  });
 
   function lireRecettes() {
     if (recettes) return Promise.resolve();
@@ -173,6 +185,12 @@ const Catalogue = (() => {
       b.onclick = () => fermer(a.faire);
       boite.appendChild(b);
     });
+    if (ouvrable) {
+      // Un vrai lien, touché par l'utilisateur : l'application n'accepte rien d'autre
+      const lien = creer('a', 'fo-action' + (actionsDe[id] ? ' fo-seconde' : ''), 'Ouvrir dans le catalogue');
+      lien.href = '/catalogue/ouvrir/' + id;
+      boite.appendChild(lien);
+    }
     boite.appendChild(corps);
     boite.scrollTop = 0;
 
