@@ -7,6 +7,6 @@
   "description": "L'ordre de fusion à l'enclume qui coûte le moins de niveaux, étape par étape.",
   "icone": "icone.png",
   "api": 1,
-  "publie": false,
+  "publie": true,
   "internet": []
 }

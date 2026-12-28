@@ -7,6 +7,6 @@
   "description": "Cercles, étoiles, sphères, dômes, tores… : le plan bloc par bloc, couche par couche.",
   "icone": "icone.png",
   "api": 1,
-  "publie": false,
+  "publie": true,
   "internet": []
 }

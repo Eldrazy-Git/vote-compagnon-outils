@@ -7,6 +7,6 @@
   "description": "Toutes les étapes pour préparer une potion, avec les ingrédients à réunir.",
   "icone": "icone.png",
   "api": 1,
-  "publie": false,
+  "publie": true,
   "internet": []
 }
