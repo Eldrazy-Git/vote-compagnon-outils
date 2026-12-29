@@ -14,7 +14,7 @@ L'adresse lue par l'application est `https://eldrazy-git.github.io/vote-compagno
 ## Créer un outil
 
 1. Copiez `modele/` dans `outils/mon-outil/`. Le nom du dossier est l'identifiant : minuscules, chiffres et tirets.
-2. Remplissez `tool.json` et remplacez `icone.png` (192 × 192). N'y mettez que deux couleurs, `#2E3E59` pour le fond et `#DCC47C` pour le dessin, et leurs mélanges : l'application les remplace par celles du thème. Les icônes sont en pixel art : ajoutez votre dessin de 16 × 16 dans `scripts/icones.py`, puis lancez `python scripts/icones.py mon-outil` (demande Pillow).
+2. Remplissez `tool.json` et remplacez `icone.png` (192 × 192). N'y mettez que deux couleurs, `#2E3E59` pour le fond et `#DCC47C` pour le dessin : l'application les remplace par celles du thème.
 3. Testez : `python scripts/outils.py servir`, puis ouvrez http://localhost:8000.
 4. Vérifiez : `python scripts/outils.py verifier`.
 5. Ouvrez une pull request.

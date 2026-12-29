@@ -2,7 +2,7 @@
   "$schema": "../../schema/tool.schema.json",
   "id": "formes",
   "nom": "Formes géométriques",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "auteur": "MC - Vote Compagnon",
   "description": "Cercles, étoiles, sphères, dômes, tores… : le plan bloc par bloc, couche par couche.",
   "icone": "icone.png",

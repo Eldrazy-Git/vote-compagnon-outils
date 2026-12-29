@@ -2,7 +2,7 @@
   "$schema": "../../schema/tool.schema.json",
   "id": "potions",
   "nom": "Potions",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "auteur": "MC - Vote Compagnon",
   "description": "Toutes les étapes pour préparer une potion, avec les ingrédients à réunir.",
   "icone": "icone.png",

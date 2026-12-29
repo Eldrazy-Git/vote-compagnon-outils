@@ -2,7 +2,7 @@
   "$schema": "../../schema/tool.schema.json",
   "id": "minerais",
   "nom": "Minerais",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "auteur": "MC - Vote Compagnon",
   "description": "À quelle hauteur creuser pour chaque minerai, et que trouver à votre hauteur.",
   "icone": "icone.png",

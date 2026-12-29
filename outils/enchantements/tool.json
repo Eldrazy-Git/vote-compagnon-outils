@@ -2,7 +2,7 @@
   "$schema": "../../schema/tool.schema.json",
   "id": "enchantements",
   "nom": "Ordre des enchantements",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "auteur": "MC - Vote Compagnon",
   "description": "L'ordre de fusion à l'enclume qui coûte le moins de niveaux, étape par étape.",
   "icone": "icone.png",

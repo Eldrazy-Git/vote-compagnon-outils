@@ -2,7 +2,7 @@
   "$schema": "../../schema/tool.schema.json",
   "id": "bannieres",
   "nom": "Atelier de bannières",
-  "version": "1.3.2",
+  "version": "1.3.3",
   "auteur": "MC - Vote Compagnon",
   "description": "Dessinez vos bannières, partez d'un modèle ou d'une galerie en ligne, et suivez la fiche pour les fabriquer en jeu.",
   "icone": "icone.png",
