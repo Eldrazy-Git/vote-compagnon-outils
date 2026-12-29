@@ -1,6 +1,8 @@
 [hidden] { display: none !important; }
 main { max-width: 640px; margin: 0 auto; padding: 16px; }
 label, .etiquette { display: block; margin-bottom: 4px; font-weight: 700; }
+h2 { margin: 24px 0 8px; font-size: 18px; }
+.discret { margin: 0 0 12px; color: var(--discret); font-size: 15px; }
 small { color: var(--discret); font-size: 15px; }
 .carte { background: var(--carte); border-radius: 16px; padding: 12px; }
 
@@ -34,13 +36,17 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 #vue { overflow: auto; border-radius: 12px; background: var(--case); border: 1px solid var(--ligne); }
 #espace { position: relative; }
 #plan { display: block; position: sticky; top: 0; left: 0; }
-.zoom { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 8px; margin-top: 8px; }
+#vue { touch-action: pan-x pan-y; }
+#aide-zoom { margin: 8px 0; }
+#entier { width: 100%; }
+#profil { display: block; width: 100%; border-radius: 12px; background: var(--case); border: 1px solid var(--ligne); cursor: pointer; }
 .legende { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 4px 12px; margin: 12px 0; padding: 0; list-style: none; font-size: 15px; }
 .legende li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; align-items: center; }
 .legende i { height: 18px; border-radius: 3px; }
 .bloc { background: var(--accent); }
 .sous { background: var(--accent); opacity: .3; }
 .centre { background: var(--valide); }
+.reste { background: var(--discret); opacity: .5; }
 .trait { border-left: 3px solid var(--discret); margin-left: 8px; border-radius: 0 !important; }
 
 #avancement { margin: 12px 0; }

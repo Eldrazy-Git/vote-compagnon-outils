@@ -4,7 +4,8 @@
   --fond: #172132; --carte: #223047; --relief: #2e3e59; --ligne: #3a4b68; --case: #1a212d;
   --texte: #f6eedb; --discret: #b4bfd0; --accent: #dcc47c; --sur-accent: #231b08; --valide: #8fe08f;
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body { margin: 0; background: var(--fond); color: var(--texte); font: 16px/1.4 "Exo 2", system-ui, sans-serif; }
 button { cursor: pointer; }
+input, progress { accent-color: var(--accent); }
 :focus-visible { outline: 3px solid var(--valide); outline-offset: 2px; }

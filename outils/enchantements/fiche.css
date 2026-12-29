@@ -1,6 +1,7 @@
 /* Langue des noms et fiche d'un objet : va avec fiche.js. */
 .ouvre-fiche { cursor: pointer; }
 .langue { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 24px 0 12px; }
+.langue:empty { display: none; }
 .langue span { grid-column: 1 / -1; font-weight: 700; }
 .langue button { min-height: 48px; padding: 8px; border: 0; border-radius: 12px; background: var(--relief); color: var(--texte); font: inherit; font-weight: 700; }
 .langue [aria-pressed=true] { background: var(--accent); color: var(--sur-accent); }

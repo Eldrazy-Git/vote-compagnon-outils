@@ -5,7 +5,8 @@
    Catalogue.anglais()               vrai si les noms sont en anglais (à lire après items())
    Catalogue.nom(id, secours)        nom d'un objet, ou [secours] s'il est inconnu
    Catalogue.lier(element, id, …)    toucher [element] ouvre la fiche ; [actions] : [{ texte, faire }] ajoute des boutons
-   Un élément de classe « langue » reçoit le choix de la langue. À charger avant script.js. */
+   La langue se choisit dans le menu de l'application. Avec une version qui ne le propose pas encore, un élément de
+   classe « langue » reçoit ce choix. À charger avant script.js. */
 
 const Catalogue = (() => {
   const TITRES = {
@@ -27,9 +28,14 @@ const Catalogue = (() => {
   const connu = (id) => objets.hasOwnProperty(id);
   const nom = (id, secours) => (connu(id) ? objets[id].nom : secours || id);
 
-  /* ---------- Langue : celle du catalogue, sauf choix contraire fait ici ---------- */
+  /* ---------- Langue ---------- */
 
-  function choisirLangue(duCatalogue) {
+  function choisirLangue(duCatalogue, dansLeMenu) {
+    if (dansLeMenu) {
+      langue = duCatalogue;
+      try { localStorage.removeItem('langue'); } catch (e) { /* rien à oublier */ }
+      return;
+    }
     let choix = null;
     try { choix = JSON.parse(localStorage.getItem('langue')); } catch (e) { /* choix illisible : ignoré */ }
     // Le choix tombe si la langue du catalogue a changé depuis
@@ -57,7 +63,7 @@ const Catalogue = (() => {
       chargement = Promise.all([json('items.json'), json('infos.json').catch(() => ({}))]).then((r) => {
         langueCatalogue = langueDe(r[1]);
         ouvrable = r[1].ouvrir === true;                   // absent des anciennes versions de l'application
-        choisirLangue(langueCatalogue);
+        choisirLangue(langueCatalogue, r[1].choixLangue === true);
         r[0].forEach((i) => {
           const fr = i.nom, en = i.nom_en || i.nom;
           i.nom = langue === 'en' ? en : fr;
@@ -75,7 +81,7 @@ const Catalogue = (() => {
   }
 
   const langueDe = (infos) => (infos.langue === 'en' ? 'en' : 'fr');
-  // L'outil reste ouvert derrière le catalogue : au retour, la langue a pu y être changée
+  // La langue a pu changer dans le catalogue, ouvert par-dessus, ou dans le menu de l'outil
   document.addEventListener('visibilitychange', () => {
     if (document.hidden || !langueCatalogue) return;
     json('infos.json').then((i) => { if (langueDe(i) !== langueCatalogue) location.reload(); }).catch(() => {});

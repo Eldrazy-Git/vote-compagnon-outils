@@ -38,3 +38,11 @@ select, input { padding: 0 12px; border: 1px solid var(--ligne); }
 .donne .vignette { border-radius: 9px; background: var(--case); box-shadow: 0 0 0 2px var(--accent); }
 .etape.donne { border: 0; }
 .donne strong { color: var(--valide); }
+/* Une étape dans le style de l'application */
+.recette { display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+.entree { display: grid; gap: 6px; }
+.vers { margin: 0 10px; color: var(--accent); font-size: 24px; }
+.case-recette { position: relative; flex: none; width: 60px; height: 60px; padding: 6px; background: var(--case); }
+.obtenu { box-shadow: 0 0 0 2px var(--accent); }
+.case-recette b { position: absolute; right: 4px; bottom: 1px; color: #fff; font-size: 15px; line-height: 18px; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.gagne { color: var(--valide); }

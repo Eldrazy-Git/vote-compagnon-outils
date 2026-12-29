@@ -130,7 +130,21 @@ function lireA(y) {
   const p = part(zone(), y);
   $('lecture').value = y;
   repere.placer(y);
-  $('valeur').textContent = 'Y\u00a0' + h(y) + '\u00a0: ' + (p ? frequence(p) : 'aucun');
+  if (document.activeElement !== $('valeur-y')) $('valeur-y').value = y;
+  $('valeur').textContent = p ? frequence(p) : 'Aucun à cette hauteur';
+}
+
+/** Un champ où écrire une hauteur. Du texte : certains claviers numériques n'ont pas le signe moins. */
+function champHauteur(e, monde, actuelle, quand) {
+  const montrer = (bon) => e.setAttribute('aria-invalid', String(!bon));
+  e.onfocus = () => e.select();
+  e.oninput = () => {
+    const t = e.value.trim().replace('\u2212', '-'), n = Number(t), bon = /^-?\d+$/.test(t) && n >= monde().bas && n <= monde().haut;
+    montrer(bon);
+    if (bon) quand(n);
+  };
+  e.onblur = () => { e.value = actuelle(); montrer(true); };
+  e.onkeydown = (x) => { if (x.key === 'Enter') e.blur(); };
 }
 
 /* ---------- Par hauteur ---------- */
@@ -203,13 +217,8 @@ function demarrer() {
   $('zone').onchange = () => { etat.zone = Number($('zone').value); noter(); afficherMinerai(); };
   $('lecture').oninput = () => lireA(Number($('lecture').value));
   $('curseur-y').oninput = () => { etat.y = Number($('curseur-y').value); afficherHauteur(); };
-  // Champ de texte : certains claviers numériques n'ont pas le signe moins
-  $('y').oninput = () => {
-    const t = $('y').value.trim().replace('\u2212', '-'), n = Number(t), monde = MONDES[etat.monde], bon = /^-?\d+$/.test(t) && n >= monde.bas && n <= monde.haut;
-    $('y').setAttribute('aria-invalid', String(!bon));
-    if (bon) { etat.y = n; afficherHauteur(); }
-  };
-  $('y').onblur = () => { $('y').value = etat.y; $('y').setAttribute('aria-invalid', 'false'); };
+  champHauteur($('valeur-y'), () => MONDES[MINERAI[etat.minerai].monde], () => $('lecture').value, lireA);
+  champHauteur($('y'), () => MONDES[etat.monde], () => etat.y, (n) => { etat.y = n; afficherHauteur(); });
   $('biome').onchange = () => { etat.biome = $('biome').value; afficherHauteur(); };
   let largeur = innerWidth;
   addEventListener('resize', () => { if (innerWidth !== largeur) { largeur = innerWidth; if (etat.onglet === 'minerai') afficherMinerai(); } });

@@ -3,6 +3,8 @@
 const $ = (id) => document.getElementById(id);
 const FORMES = [['potion', 'À boire'], ['splash_potion', 'Jetable'], ['lingering_potion', 'Persistante']];
 const VERSIONS = [['', 'Normale'], ['long_', 'Prolongée'], ['strong_', 'Renforcée']];
+/* Dessin d'une étape : 'application' (cases du catalogue) ou 'jeu' (menu de l'alambic de Minecraft, alambic.png). */
+const AFFICHAGE = 'application';
 const ROMAINS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
 
 /* ---------- État, gardé d'une fois sur l'autre ---------- */
@@ -106,6 +108,25 @@ function alambic(base, ingredient) {
   cadre.appendChild(dessin);
   return cadre;
 }
+/** Une case arrondie, comme dans les recettes du catalogue. */
+function caseRecette(id, titre, nombre) {
+  const b = creer('button', 'case-recette');
+  b.type = 'button';
+  b.appendChild(vignette(id));
+  if (nombre > 1) b.appendChild(creer('b', '', String(nombre)));
+  b.setAttribute('aria-label', titre + ' : ' + (nombre > 1 ? nombre + ' × ' : '') + nom(id));
+  return Catalogue.lier(b, id);
+}
+/** Une étape dans le style de l'application : ingrédient et fioles, alambic, résultat. */
+function recette(base, ingredient, donne) {
+  const cadre = creer('div', 'recette'), entree = creer('div', 'entree');
+  const fleche = () => { const f = creer('span', 'vers', '→'); f.setAttribute('aria-hidden', 'true'); return f; };
+  entree.appendChild(caseRecette(ingredient, 'Ingrédient', 1));
+  entree.appendChild(caseRecette(base, 'Fioles', FIOLES));
+  [entree, fleche(), caseRecette('brewing_stand', 'Appareil', 1), fleche(), caseRecette(donne, 'Résultat', FIOLES)].forEach((e) => cadre.appendChild(e));
+  cadre.lastChild.classList.add('obtenu');
+  return cadre;
+}
 const minutes = (s) => Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + s % 60;
 function temps(s) {
   const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60;
@@ -123,7 +144,7 @@ function boutons(boite, liste, actuel, possible, quand) {
     b.type = 'button';
     b.disabled = !possible(x[0]);
     b.setAttribute('aria-pressed', String(x[0] === actuel));
-    b.onclick = () => { quand(x[0]); etat.recette = 0; noter(); afficher(); [].forEach.call(e.children, (c) => { if (c.getAttribute('aria-pressed') === 'true') c.focus(); }); };
+    b.onclick = () => { quand(x[0]); etat.recette = 0; noter(); afficher(); [].forEach.call(e.children, (c) => { if (c.getAttribute('aria-pressed') === 'true') Page.focus(c); }); };
     e.appendChild(b);
   });
 }
@@ -179,13 +200,21 @@ function afficher() {
   chemin.forEach((e, i) => {
     const li = creer('li', 'carte');
     li.appendChild(creer('div', 'tete', 'Étape ' + (i + 1)));
-    li.appendChild(alambic(avant, e.ingredients[0]));
+    const jeu = AFFICHAGE === 'jeu';
+    li.appendChild(jeu ? alambic(avant, e.ingredients[0]) : recette(avant, e.ingredients[0], e.donne));
     const legende = creer('p', 'legende');
     legende.appendChild(creer('strong', '', noms(e.ingredients)));
     legende.appendChild(creer('span', '', ' sur ' + FIOLES + ' × ' + nom(avant)));
     li.appendChild(legende);
-    li.appendChild(creer('div', 'fleche'));
-    li.appendChild(ligne('div', 'etape donne', e.donne, i === chemin.length - 1 ? 'Résultat final' : 'Vous obtenez', nom(e.donne)));
+    const titre = i === chemin.length - 1 ? 'Résultat final' : 'Vous obtenez';
+    if (jeu) {
+      li.appendChild(creer('div', 'fleche'));
+      li.appendChild(ligne('div', 'etape donne', e.donne, titre, nom(e.donne)));
+    } else {
+      const fin = creer('p', 'legende', titre + '\u00a0: ');
+      fin.appendChild(creer('strong', 'gagne', FIOLES + ' × ' + nom(e.donne)));
+      li.appendChild(fin);
+    }
     $('etapes').appendChild(li);
     avant = e.donne;
   });

@@ -2,7 +2,7 @@
   "$schema": "../../schema/tool.schema.json",
   "id": "palette",
   "nom": "Palette et armures en cuir",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "auteur": "MC - Vote Compagnon",
   "description": "Blocs de couleurs proches, palettes, dégradés, et mélanges de teintures pour le cuir.",
   "icone": "icone.png",

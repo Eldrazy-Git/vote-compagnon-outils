@@ -82,12 +82,12 @@ function proches(blocs, lab, sauf) {
 
 const POIDS_VARIETE = 0.5;    // dans une palette, un bloc uni passe avant un bloc bariolé de même couleur moyenne
 
-/** Un bloc différent pour chaque couleur visée : les couples les plus proches sont servis d'abord. */
-function repartir(blocs, cibles, pris) {
+/** Un bloc différent pour chaque couleur visée : les couples les plus proches sont servis d'abord. [permis] : filtre de blocs par couleur visée. */
+function repartir(blocs, cibles, pris, permis) {
   const couples = [], resultat = cibles.map(() => null), utilises = {};
   pris.forEach((id) => { utilises[id] = true; });
   const note = (p) => p.ecart + POIDS_VARIETE * (p.bloc.variete || 0);
-  cibles.forEach((c, i) => proches(blocs, c).sort((a, b) => note(a) - note(b)).slice(0, cibles.length + pris.length)
+  cibles.forEach((c, i) => proches(permis ? blocs.filter(permis(c)) : blocs, c).sort((a, b) => note(a) - note(b)).slice(0, cibles.length + pris.length)
     .forEach((p) => couples.push({ i, p })));
   couples.sort((a, b) => note(a.p) - note(b.p)).forEach((c) => {
     if (resultat[c.i] || utilises[c.p.bloc.id]) return;
@@ -103,28 +103,44 @@ const tourner = (lab, degres, clarte) => {
   return [Math.max(0.12, Math.min(0.98, lab[0] + (clarte || 0))), lab[1] * c - lab[2] * s, lab[1] * s + lab[2] * c];
 };
 
+const vivacite = (lab) => Math.hypot(lab[1], lab[2]);
+/** Écart entre deux teintes, de 0 à 180 degrés. */
+function ecartTeinte(a, b) {
+  const d = Math.abs(Math.atan2(a[2], a[1]) - Math.atan2(b[2], b[1])) * 180 / Math.PI;
+  return d > 180 ? 360 - d : d;
+}
+/**
+ * Une autre teinte doit se voir : une couleur terne est ravivée avant d'être tournée, et les blocs gris ou d'une autre
+ * teinte sont écartés. Sans cela, le bloc « le plus proche » de la couleur opposée est souvent un gris ou un ton voisin du départ.
+ */
+const VIVE = 0.1, TEINTE_PROCHE = 30;
+const raviver = (lab) => { const k = Math.max(1, VIVE / vivacite(lab)); return [lab[0], lab[1] * k, lab[2] * k]; };
+const memeTeinte = (cible) => (b) => vivacite(b.lab) >= 0.05 && ecartTeinte(b.lab, cible) <= TEINTE_PROCHE;
+
 /** Palettes autour d'une couleur. [depart] : bloc de départ, ou null si l'on part d'une couleur. */
 function palettes(blocs, lab, depart) {
   const premier = depart || (proches(blocs, lab)[0] || {}).bloc;
   if (!premier) return [];
   const liste = [{ nom: 'Ton sur ton', aide: 'La même couleur, du plus foncé au plus clair.', cibles: [-0.24, -0.12, 0.12, 0.24].map((c) => tourner(lab, 0, c)), trier: true }];
-  if (Math.hypot(lab[1], lab[2]) >= GRIS) {
+  if (vivacite(lab) >= GRIS) {
+    const vif = raviver(lab);
     liste.push({ nom: 'Couleurs voisines', aide: 'Un ensemble doux, sans contraste.', cibles: [-60, -30, 30, 60].map((d) => tourner(lab, d)) });
-    liste.push({ nom: 'Couleur opposée', aide: 'Un contraste fort, pour faire ressortir un détail.', cibles: [tourner(lab, 0, 0.14), tourner(lab, 180), tourner(lab, 180, -0.14), tourner(lab, 180, 0.14)] });
-    liste.push({ nom: 'Trois couleurs', aide: 'Trois couleurs réparties également.', cibles: [tourner(lab, 120), tourner(lab, 240)] });
+    liste.push({ nom: 'Couleur opposée', aide: 'Un contraste fort, pour faire ressortir un détail.', cibles: [0, -0.16, 0.16].map((c) => tourner(vif, 180, c)), permis: memeTeinte });
+    liste.push({ nom: 'Trois couleurs', aide: 'Trois couleurs réparties également.', cibles: [tourner(vif, 120), tourner(vif, 240)], permis: memeTeinte });
   }
   return liste.map((p) => {
-    const choisis = [premier].concat(repartir(blocs, p.cibles, [premier.id]));
+    const choisis = [premier].concat(repartir(blocs, p.cibles, [premier.id], p.permis));
     if (p.trier) choisis.sort((a, b) => a.lab[0] - b.lab[0]);
     return { nom: p.nom, aide: p.aide, blocs: choisis };
   });
 }
 
-/** [nombre] blocs différents, de [a] à [b] compris. */
+/** [nombre] blocs différents, de [a] à [b] compris. Un bout est un bloc, ou { lab } pour une couleur : le bloc le plus proche la remplace. */
 function degrade(blocs, a, b, nombre) {
-  const cibles = [];
-  for (let i = 1; i < nombre - 1; i++) cibles.push(a.lab.map((x, k) => x + (b.lab[k] - x) * i / (nombre - 1)));
-  return [a].concat(repartir(blocs, cibles, [a.id, b.id]), [b]);
+  const cibles = [], debut = a.id ? 1 : 0, fin = b.id ? nombre - 1 : nombre;
+  for (let i = debut; i < fin; i++) cibles.push(a.lab.map((x, k) => x + (b.lab[k] - x) * i / (nombre - 1)));
+  const milieu = repartir(blocs, cibles, [a.id, b.id].filter(Boolean));
+  return (a.id ? [a] : []).concat(milieu, b.id ? [b] : []);
 }
 
 /* ---------- Teinture du cuir ---------- */

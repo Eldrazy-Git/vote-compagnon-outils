@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width">
 <title>Atelier de bannières</title>
 <link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="fiche.css">
 </head>
@@ -22,6 +23,8 @@
   <h1>Mes bannières</h1>
   <button id="nouvelle" type="button" class="principal">Créer une bannière</button>
   <button id="voir-modeles" type="button">Partir d'un modèle</button>
+  <button id="voir-galerie" type="button">Galerie en ligne</button>
+  <button id="voir-importer" type="button">Importer une bannière</button>
   <button id="reprendre" type="button" class="carte brouillon">
     <canvas width="20" height="40"></canvas>
     <span><strong>Reprendre</strong><small></small></span>
@@ -46,6 +49,34 @@
   </div>
   <p id="avis-modeles" class="discret"></p>
   <div id="liste-modeles" class="cartes"></div>
+</main>
+
+<main id="galerie" hidden>
+  <button type="button" class="retour"><svg><use href="#i-gauche"/></svg>Mes bannières</button>
+  <h1>Galerie en ligne</h1>
+  <p class="discret">Bannières créées par les membres du site <a href="https://needcoolershoes.com/gallery/banners">NeedCoolerShoes</a>. Touchez-en une pour l'importer.</p>
+  <p id="etat-galerie" class="discret" role="status"></p>
+  <button id="relancer" type="button" hidden>Réessayer</button>
+  <div id="liste-galerie" class="cartes"></div>
+  <div id="pages">
+    <button id="page-avant" type="button">Précédente</button>
+    <label><span>Page</span><input id="page" type="text" inputmode="numeric" autocomplete="off" maxlength="5"></label>
+    <button id="page-apres" type="button">Suivante</button>
+  </div>
+</main>
+
+<main id="importer" hidden>
+  <button type="button" class="retour"><svg><use href="#i-gauche"/></svg>Mes bannières</button>
+  <h1>Importer une bannière</h1>
+  <p class="discret">Collez ici un lien NeedCoolerShoes, ou la commande /give d'une bannière. La plupart des sites de bannières donnent cette commande.</p>
+  <label for="code">Lien ou commande</label>
+  <textarea id="code" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+  <p id="avis-import" class="discret" role="status"></p>
+  <button id="importer-code" type="button" class="principal" disabled>Importer</button>
+  <h2>Où trouver des bannières</h2>
+  <p class="discret">Ces pages s'ouvrent dans votre navigateur.</p>
+  <a class="site" href="https://minecraftbanners.net/banner-gallery"><strong>MCBanners</strong><small>Ouvrez une bannière, puis copiez sa commande /give.</small></a>
+  <a class="site" href="https://needcoolershoes.com/gallery/banners"><strong>NeedCoolerShoes</strong><small>Ouvrez une bannière avec « Open in Editor », puis copiez l'adresse de la page.</small></a>
 </main>
 
 <main id="editeur" hidden>
@@ -122,9 +153,11 @@
   </div>
 </dialog>
 
+<script src="base.js"></script>
 <script src="fiche.js"></script>
 <script src="donnees.js"></script>
 <script src="modeles.js"></script>
+<script src="import.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

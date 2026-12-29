@@ -13,10 +13,13 @@ function lire(cle) {
 function garder(cle, valeur) {
   try { localStorage.setItem(cle, JSON.stringify(valeur)); } catch (e) { /* mémoire pleine : on continue sans garder */ }
 }
-const etat = lire('etat');        // { onglet, depart, couleur, bloc, tous, a, b, nombre, cuir }
+const etat = lire('etat');        // { onglet, depart, couleur, bloc, tous, a, b, aCouleur, bCouleur, aPar, bPar, nombre, cuir, piece }
 const couleurValide = (c) => Array.isArray(c) && c.length === 3 && c.every((x) => Number.isInteger(x) && x >= 0 && x <= 255);
 if (!couleurValide(etat.couleur)) etat.couleur = [122, 153, 79];
 if (!couleurValide(etat.cuir)) etat.cuir = [70, 130, 160];
+if (!couleurValide(etat.aCouleur)) etat.aCouleur = [44, 74, 130];
+if (!couleurValide(etat.bCouleur)) etat.bCouleur = [240, 190, 110];
+if (!(etat.piece >= 0 && etat.piece < 4)) etat.piece = 1;
 if (!(etat.nombre >= 3 && etat.nombre <= 12)) etat.nombre = 5;
 const noter = () => garder('etat', etat);
 
@@ -182,8 +185,8 @@ function preparer() {
 
 /** Ce qu'on peut faire d'un bloc depuis sa fiche. */
 const actions = (id) => [
-  { texte: 'Voir les blocs proches de celui-ci', faire: () => { onglet('blocs'); partirDe(id); scrollTo(0, 0); $('bloc-depart').focus(); } },
-  { texte: 'Faire un dégradé depuis ce bloc', faire: () => { etat.a = id; onglet('degrade'); afficherDegrade(); scrollTo(0, 0); $('degrade-b').focus(); } },
+  { texte: 'Voir les blocs proches de celui-ci', faire: () => { onglet('blocs'); partirDe(id); Page.haut(); Page.focus($('bloc-depart')); } },
+  { texte: 'Faire un dégradé depuis ce bloc', faire: () => { etat.a = id; etat.aPar = 'bloc'; onglet('degrade'); afficherDegrade(); Page.haut(); Page.focus($('degrade-b')); } },
 ];
 /** Une case de la grille : toucher un bloc ouvre sa fiche. */
 function caseBloc(b, note) {
@@ -238,16 +241,25 @@ function boutonBloc(bouton, b, titre) {
   bouton.appendChild(texte);
 }
 function afficherDegrade() {
-  const a = BLOC[etat.a], b = BLOC[etat.b];
-  boutonBloc($('degrade-a'), a, 'Du bloc');
-  boutonBloc($('degrade-b'), b, 'Au bloc');
+  const bouts = ['a', 'b'].map((x) => {
+    const parCouleur = etat[x + 'Par'] === 'couleur', c = etat[x + 'Couleur'], e = $('degrade-' + x);
+    $(x + '-couleur').setAttribute('aria-pressed', String(parCouleur));
+    $(x + '-bloc').setAttribute('aria-pressed', String(!parCouleur));
+    if (!parCouleur) { boutonBloc(e, BLOC[etat[x]], 'Changer de bloc'); return BLOC[etat[x]]; }
+    const carre = creer('span', 'echantillon'), texte = creer('span', '', enHexa(c));
+    carre.style.background = enHexa(c);
+    texte.insertBefore(creer('small', '', 'Changer de couleur'), texte.firstChild);
+    vider(e).appendChild(carre);
+    e.appendChild(texte);
+    return { lab: versLab(c) };
+  }), a = bouts[0], b = bouts[1];
   vider($('degrade'));
-  const meme = a === b, liste = meme ? [] : degrade(proposes(), a, b, etat.nombre);
+  const meme = ecart(a.lab, b.lab) < 1e-6, liste = meme ? [] : degrade(proposes(), a, b, etat.nombre);
   liste.forEach((x) => $('degrade').appendChild(caseBloc(x)));
   // Le dégradé côte à côte, comme sur un mur
   vider($('mur')).hidden = meme;
   liste.forEach((x) => $('mur').appendChild(vignette(x.id)));
-  $('note-degrade').textContent = meme ? 'Choisissez deux blocs différents.'
+  $('note-degrade').textContent = meme ? 'Choisissez deux couleurs ou deux blocs différents.'
     : liste.length < etat.nombre ? 'Il n\'y a pas assez de blocs différents pour en montrer ' + etat.nombre + '.' : '';
 }
 
@@ -298,22 +310,53 @@ function chercherCuir() {
 }
 const armure = new Image();       // rangée du haut : la partie teinte ; rangée du bas : la partie qui ne change pas
 armure.src = 'armure.png';
-/** Les quatre pièces de l'armure dans une couleur : comme le jeu, l'image grise est multipliée par la couleur. */
-function habiller(toile, rvb) {
+const PIECES = [['leather_helmet', 'Casque'], ['leather_chestplate', 'Plastron'], ['leather_leggings', 'Jambières'], ['leather_boots', 'Bottes']];
+/** Des pièces de l'armure dans une couleur : comme le jeu, l'image grise est multipliée par la couleur. */
+function habiller(toile, rvb, pieces) {
   const g = toile.getContext('2d'), poser = () => {
-    g.clearRect(0, 0, 32, 32);
+    g.clearRect(0, 0, toile.width, toile.height);
     const place = (i) => [i % 2 * 16, Math.floor(i / 2) * 16];
-    for (let i = 0; i < 4; i++) g.drawImage(armure, i * 16, 0, 16, 16, place(i)[0], place(i)[1], 16, 16);
-    const p = g.getImageData(0, 0, 32, 32);
+    pieces.forEach((x, i) => g.drawImage(armure, x * 16, 0, 16, 16, place(i)[0], place(i)[1], 16, 16));
+    const p = g.getImageData(0, 0, toile.width, toile.height);
     for (let i = 0; i < p.data.length; i++) if (i % 4 < 3) p.data[i] = Math.round(p.data[i] * rvb[i % 4] / 255);
     g.putImageData(p, 0, 0);
-    for (let i = 0; i < 4; i++) g.drawImage(armure, i * 16, 16, 16, 16, place(i)[0], place(i)[1], 16, 16);
+    pieces.forEach((x, i) => g.drawImage(armure, x * 16, 16, 16, 16, place(i)[0], place(i)[1], 16, 16));
   };
   if (armure.complete) { if (armure.naturalWidth) poser(); } else armure.addEventListener('load', poser, { once: true });
 }
+/** La recette à l'établi, dessinée comme dans le catalogue. */
+function afficherRecette(e) {
+  const piece = PIECES[etat.piece], grille = creer('div', 'fo-grille'), ligne = creer('div', 'fo-ligne');
+  vider($('pieces'));
+  PIECES.forEach((p, i) => {
+    const b = creer('button', '', p[1]);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(i === etat.piece));
+    b.onclick = () => { etat.piece = i; noter(); afficherRecette(e); Page.focus($('pieces').children[i]); };
+    $('pieces').appendChild(b);
+  });
+  const caseDe = (id, nom, contenu) => {
+    const b = creer('button', 'fo-case');
+    b.type = 'button';
+    b.appendChild(contenu || vignette(id));
+    b.setAttribute('aria-label', nom);
+    return Catalogue.lier(b, id);
+  };
+  const nomPiece = Catalogue.nom(piece[0], piece[1] + ' en cuir'), toile = creer('canvas');
+  grille.appendChild(caseDe(piece[0], nomPiece));
+  e.choix.forEach((i) => grille.appendChild(caseDe(COLORANTS[i].id, Catalogue.nom(COLORANTS[i].id, COLORANTS[i].nom))));
+  while (grille.children.length < 9) grille.appendChild(creer('span', 'fo-case fo-vide'));
+  toile.width = toile.height = 16;
+  habiller(toile, e.couleur, [etat.piece]);
+  ligne.appendChild(grille);
+  ligne.appendChild(creer('span', 'fo-fleche', '→'));
+  ligne.appendChild(caseDe(piece[0], 'Résultat : ' + nomPiece, toile));
+  vider($('recette-cuir')).appendChild(creer('strong', '', Catalogue.nom('crafting_table', 'Établi')));
+  $('recette-cuir').appendChild(ligne);
+}
 function afficherCuir(e) {
   [['voulue', etat.cuir], ['obtenue', e.couleur]].forEach((x) => {
-    habiller($(x[0]), x[1]);
+    habiller($(x[0]), x[1], [0, 1, 2, 3]);
     $(x[0] + '-code').textContent = enHexa(x[1]);
     $(x[0] + '-code').style.borderBottomColor = enHexa(x[1]);
   });
@@ -330,6 +373,7 @@ function afficherCuir(e) {
     Catalogue.lier(li, c.id);
     $('colorants').appendChild(li);
   });
+  afficherRecette(e);
   $('resultat-cuir').hidden = false;
 }
 
@@ -357,9 +401,26 @@ $('par-bloc').onclick = () => partirDe(etat.bloc);
 $('bloc-depart').onclick = () => choisirBloc(partirDe);
 $('tous').onchange = () => { etat.tous = $('tous').checked; noter(); afficherBlocs(); afficherDegrade(); };
 $('plus').onclick = () => { montres += PAR_PAGE * 2; afficherBlocs(); };
-$('degrade-a').onclick = () => choisirBloc((id) => { etat.a = id; noter(); afficherDegrade(); });
-$('degrade-b').onclick = () => choisirBloc((id) => { etat.b = id; noter(); afficherDegrade(); });
-$('inverser').onclick = () => { const a = etat.a; etat.a = etat.b; etat.b = a; noter(); afficherDegrade(); };
+let boutRegle = 'a';               // le bout du dégradé dont on règle la couleur
+const reglerDegrade = reglage($('reglage-degrade'), 'degrade', (v) => { etat[boutRegle + 'Couleur'] = v; });
+$('fini').onclick = () => $('regler').close();
+$('regler').onclose = () => { noter(); afficherDegrade(); };
+['a', 'b'].forEach((x) => {
+  const choisirCouleur = () => {
+    boutRegle = x;
+    $('titre-regler').textContent = x === 'a' ? 'Couleur de départ' : 'Couleur d\'arrivée';
+    reglerDegrade(etat[x + 'Couleur']);
+    $('regler').showModal();
+  };
+  $('degrade-' + x).onclick = () => { if (etat[x + 'Par'] === 'couleur') choisirCouleur(); else choisirBloc((id) => { etat[x] = id; noter(); afficherDegrade(); }); };
+  $(x + '-couleur').onclick = () => { etat[x + 'Par'] = 'couleur'; noter(); afficherDegrade(); };
+  $(x + '-bloc').onclick = () => { etat[x + 'Par'] = 'bloc'; noter(); afficherDegrade(); };
+});
+$('inverser').onclick = () => {
+  ['', 'Couleur', 'Par'].forEach((c) => { const a = etat['a' + c]; etat['a' + c] = etat['b' + c]; etat['b' + c] = a; });
+  noter();
+  afficherDegrade();
+};
 for (let n = 3; n <= 12; n++) { const o = creer('option', '', String(n)); o.value = n; $('nombre').appendChild(o); }
 $('nombre').onchange = () => { etat.nombre = Number($('nombre').value); noter(); afficherDegrade(); };
 $('reessayer').onclick = charger;

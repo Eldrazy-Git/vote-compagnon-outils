@@ -17,7 +17,7 @@ canvas { display: block; image-rendering: pixelated; border-radius: 2px; }
 .retour { padding: 8px 12px 8px 4px; margin: -8px 0 4px -4px; background: none; }
 
 /* Accueil */
-#nouvelle, #voir-modeles { width: 100%; margin-bottom: 12px; }
+#nouvelle, #voir-modeles, #voir-galerie, #voir-importer { width: 100%; margin-bottom: 12px; }
 .brouillon { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; margin-bottom: 16px; text-align: left; }
 .brouillon canvas { width: 30px; height: 60px; }
 .brouillon small { display: block; font-weight: 400; overflow-wrap: break-word; }
@@ -82,3 +82,16 @@ select { width: 100%; min-height: 48px; padding: 0 8px; border: 1px solid var(--
 #message:empty { display: none; }
 dialog { width: calc(100% - 32px); max-width: 420px; padding: 20px; border: 1px solid var(--ligne); border-radius: 16px; background: var(--carte); color: var(--texte); }
 dialog::backdrop { background: rgba(0, 0, 0, .6); }
+
+/* Galerie et import */
+a { color: var(--accent); }
+.cartes small { display: block; font-size: 13px; font-weight: 400; overflow-wrap: anywhere; }
+#pages { display: grid; grid-template-columns: repeat(auto-fit, minmax(6em, 1fr)); gap: 8px; align-items: end; margin-top: 16px; }
+#pages label { margin: 0; text-align: center; }
+#pages span { display: block; font-size: 15px; }
+#pages input { width: 100%; padding: 0 4px; text-align: center; }
+textarea { display: block; width: 100%; padding: 12px; border: 1px solid var(--ligne); border-radius: 12px; background: var(--carte); color: var(--texte); font: inherit; resize: vertical; }
+#importer p { margin: 8px 0 12px; }
+#importer .principal { width: 100%; }
+.site { display: block; min-height: 48px; margin-bottom: 8px; padding: 12px; border-radius: 12px; background: var(--relief); color: var(--texte); text-decoration: none; }
+.site strong, .site small { display: block; }

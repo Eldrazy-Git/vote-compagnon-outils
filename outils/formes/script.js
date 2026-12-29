@@ -177,6 +177,7 @@ function recalculer() {
   $('curseur').max = resultat.h;
   const milieu = (n) => (n % 2 ? 1 : 2), n = milieu(resultat.l) * milieu(resultat.p);
   $('centre').textContent = n === 1 ? 'Centre : 1 bloc' : 'Centre : entre ' + n + ' blocs';
+  if (!estPlate()) calculerProfil();
   preparerListe();
   regler(0);
   afficherCouche();
@@ -204,12 +205,14 @@ function afficherCouche() {
   $('legende-dessous').hidden = y === 0;
   if (!estPlate()) {
     $('titre-couche').textContent = 'Couche ' + (y + 1) + ' sur ' + resultat.h;
-    $('titre-couche').appendChild(creer('small', blocs(n) + (n >= 64 ? ' : ' + piles(n) : '')));
+    $('titre-couche').appendChild(creer('small', (y === 0 ? 'tout en bas' : y === resultat.h - 1 ? 'tout en haut' : 'en partant du bas') + ', ' + blocs(n) + ' à poser' + (n >= 64 ? ' (' + piles(n) + ')' : '')));
+    $('legende-dessous').lastChild.textContent = 'Couche ' + y + ', juste en dessous';
     $('curseur').value = y + 1;
     $('dessous').disabled = y === 0;
     $('dessus').disabled = y === resultat.h - 1;
     afficherSuivi();
   }
+  $('titre-plan').textContent = estPlate() ? 'Plan vu de dessus' : 'Plan de la couche ' + (y + 1) + ', vu de dessus';
   $('plan').setAttribute('aria-label', (estPlate() ? 'Plan' : 'Plan de la couche ' + (y + 1)) + ' : ' + blocs(n));
   dessiner();
 }
@@ -228,7 +231,7 @@ function preparerListe() {
     coche.setAttribute('aria-label', 'Couche ' + (y + 1) + ' terminée');
     coche.onchange = () => cocher(y, coche.checked);
     b.type = 'button';
-    b.onclick = () => { allerA(y); $('couches').scrollIntoView(); };
+    b.onclick = () => { allerA(y); Page.montrer($('couches')); };
     li.appendChild(coche);
     li.appendChild(b);
     $('liste').appendChild(li);
@@ -250,6 +253,7 @@ function afficherSuivi() {
   $('avancement').textContent = !l.length ? 'Aucune couche terminée.'
     : reste ? l.length + (l.length > 1 ? ' couches terminées' : ' couche terminée') + ' sur ' + resultat.h + '. Reste ' + blocs(reste) + '\u00a0: ' + piles(reste) + '.'
       : 'Toutes les couches sont terminées.';
+  dessinerProfil(l);
   $('decocher').disabled = !l.length;
   Array.from($('liste').children).forEach((li, y) => {
     li.firstChild.checked = l.includes(y);
@@ -257,28 +261,74 @@ function afficherSuivi() {
   });
 }
 
+/* ---------- Vue de côté : une ligne par couche, la première en bas ---------- */
+
+let largeurs = [];               // pour chaque couche, les colonnes occupées
+function calculerProfil() {
+  const { l, p, h, blocs: b } = resultat;
+  largeurs = [];
+  for (let y = 0; y < h; y++) {
+    const ligne = new Uint8Array(l);
+    for (let i = 0, d = y * p * l; i < p * l; i++) if (b[d + i]) ligne[i % l] = 1;
+    largeurs.push(ligne);
+  }
+}
+function dessinerProfil(finies) {
+  const c = $('profil'), dpr = window.devicePixelRatio || 1, large = c.clientWidth, { l, h } = resultat;
+  if (!large) return;
+  const cote = Math.min(20, (large - 16) / l, 200 / h), haut = Math.max(48, h * cote + 16);
+  c.style.height = haut + 'px';
+  c.width = Math.round(large * dpr);
+  c.height = Math.round(haut * dpr);
+  c.setAttribute('aria-label', 'Vue de côté, couche ' + (etat.couche + 1) + ' choisie');
+  const g = c.getContext('2d'), styles = getComputedStyle(document.documentElement), couleur = (nom) => styles.getPropertyValue('--' + nom).trim();
+  const x0 = (large - l * cote) / 2, y0 = (haut + h * cote) / 2, px = (x) => Math.round((x0 + x * cote) * dpr), py = (y) => Math.round((y0 - y * cote) * dpr);
+  const fente = cote >= 6 ? Math.round(dpr) : 0;
+  largeurs.forEach((ligne, y) => {
+    const choisie = y === etat.couche, faite = finies.includes(y);
+    g.fillStyle = couleur(choisie ? 'accent' : faite ? 'valide' : 'discret');
+    g.globalAlpha = choisie || faite ? 1 : .5;
+    for (let x = 0; x < l; x++) {
+      if (!ligne[x]) continue;
+      const debut = x;
+      while (x + 1 < l && ligne[x + 1]) x++;
+      g.fillRect(px(debut), py(y + 1), px(x + 1) - px(debut), Math.max(1, py(y) - py(y + 1) - fente));
+    }
+  });
+  // Un repère sur les bords, pour trouver la couche choisie même quand elle est très fine
+  g.globalAlpha = 1;
+  g.fillStyle = couleur('accent');
+  const m = (py(etat.couche) + py(etat.couche + 1)) / 2, e = 6 * dpr;
+  [[0, e], [c.width, c.width - e]].forEach((t) => { g.beginPath(); g.moveTo(t[0], m - e); g.lineTo(t[1], m); g.lineTo(t[0], m + e); g.fill(); });
+}
+$('profil').onclick = (e) => {
+  const r = $('profil').getBoundingClientRect(), { l, h } = resultat, cote = Math.min(20, (r.width - 16) / l, 200 / h);
+  allerA(Math.floor(((r.height + h * cote) / 2 - (e.clientY - r.top)) / cote));
+};
+
 /* ---------- Plan ---------- */
 
 const CASE_MAX = 48;             // taille d'un bloc au plus fort zoom, en pixels
 let taille = 1;                  // taille actuelle d'un bloc
 let ajuste = 1;                  // taille qui montre toute la forme
 
-/** Change le zoom en gardant le même endroit au milieu. 0 : tout voir. */
-function regler(demande) {
+/** Change le zoom. 0 : tout voir. Le point du plan placé en [de] arrive en [vers] (positions dans la vue, au milieu par défaut). */
+function regler(demande, de, vers) {
   const vue = $('vue'), cote = Math.min(vue.clientWidth, Math.round(window.innerHeight * .7));
   if (!cote) return;
   vue.style.height = cote + 'px';
   ajuste = Math.min(CASE_MAX, vue.clientWidth / (resultat.l + 1), cote / (resultat.p + 1));
-  const avant = taille, cx = vue.scrollLeft + vue.clientWidth / 2, cy = vue.scrollTop + vue.clientHeight / 2;
+  de = de || { x: vue.clientWidth / 2, y: vue.clientHeight / 2 };
+  vers = vers || de;
+  const avant = taille, cx = vue.scrollLeft + de.x, cy = vue.scrollTop + de.y;
   const { x0, y0 } = marges();
   taille = Math.max(ajuste, Math.min(CASE_MAX, demande || ajuste));
   $('espace').style.width = taille > ajuste ? Math.ceil((resultat.l + 1) * taille) + 'px' : '100%';
   $('espace').style.height = taille > ajuste ? Math.ceil((resultat.p + 1) * taille) + 'px' : '100%';
   const m = marges();
-  vue.scrollLeft = (cx - x0) / avant * taille + m.x0 - vue.clientWidth / 2;
-  vue.scrollTop = (cy - y0) / avant * taille + m.y0 - vue.clientHeight / 2;
-  $('moins').disabled = $('entier').disabled = taille <= ajuste;
-  $('plus').disabled = taille >= CASE_MAX;
+  vue.scrollLeft = (cx - x0) / avant * taille + m.x0 - vers.x;
+  vue.scrollTop = (cy - y0) / avant * taille + m.y0 - vers.y;
+  $('entier').hidden = taille <= ajuste;
 }
 
 /** Position du coin de la forme : elle reste au milieu quand elle est plus petite que la vue. */
@@ -360,8 +410,32 @@ $('faite').onchange = () => cocher(etat.couche, $('faite').checked);
 $('decocher').onclick = () => $('question').showModal();
 $('non').onclick = () => $('question').close();
 $('oui').onclick = () => { delete faites[signature()]; ecrire('faites', faites); $('question').close(); afficherSuivi(); };
-$('plus').onclick = () => { regler(taille * 1.5); dessiner(); };
-$('moins').onclick = () => { regler(taille / 1.5); dessiner(); };
+
+/* Zoom avec deux doigts ; un seul doigt fait défiler le plan. */
+let pince = null;                // { ecart, x, y } au dernier mouvement
+function lireDoigts(e) {
+  const r = $('vue').getBoundingClientRect(), a = e.touches[0], b = e.touches[1];
+  return { ecart: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1, x: (a.clientX + b.clientX) / 2 - r.left, y: (a.clientY + b.clientY) / 2 - r.top };
+}
+$('vue').addEventListener('touchstart', (e) => {
+  if (e.touches.length !== 2) { pince = null; return; }
+  e.preventDefault();
+  pince = lireDoigts(e);
+}, { passive: false });
+$('vue').addEventListener('touchmove', (e) => {
+  if (!pince || e.touches.length !== 2) return;
+  e.preventDefault();
+  const d = lireDoigts(e);
+  regler(taille * d.ecart / pince.ecart, pince, d);
+  pince = d;
+  requestAnimationFrame(dessiner);
+}, { passive: false });
+['touchend', 'touchcancel'].forEach((t) => $('vue').addEventListener(t, () => { pince = null; }));
+const endroit = (e) => { const r = $('vue').getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+$('vue').ondblclick = (e) => { regler(taille > ajuste ? 0 : Math.max(24, ajuste * 2.5), endroit(e)); dessiner(); };
+// Sur ordinateur : Ctrl et la molette, ou les touches + et -
+$('vue').addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); regler(taille * Math.exp(-e.deltaY / 300), endroit(e)); dessiner(); }, { passive: false });
+$('vue').onkeydown = (e) => { const k = { '+': 1.5, '-': 1 / 1.5 }[e.key]; if (k) { regler(taille * k); dessiner(); } };
 $('entier').onclick = () => { regler(0); dessiner(); };
 $('vue').onscroll = () => requestAnimationFrame(dessiner);
 let largeurVue = 0;
@@ -370,6 +444,7 @@ window.onresize = () => {        // rotation du téléphone, pas l'ouverture du 
   largeurVue = $('vue').clientWidth;
   regler(0);
   dessiner();
+  if (!estPlate()) dessinerProfil(cochees());
 };
 
 $('paroi').appendChild(champ(EPAISSEUR, etat, bientot));

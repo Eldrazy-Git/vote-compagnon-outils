@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width">
 <title>Palette et armures en cuir</title>
 <link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="fiche.css">
 </head>
@@ -44,12 +45,19 @@
       </section>
 
       <section id="partie-degrade" hidden>
-        <h2>Dégradé entre deux blocs</h2>
-        <div class="deux">
-          <button id="degrade-a" class="choix-bloc" type="button"></button>
-          <button id="degrade-b" class="choix-bloc" type="button"></button>
+        <h2 id="titre-a">Départ</h2>
+        <div class="onglets" role="group" aria-labelledby="titre-a">
+          <button id="a-couleur" type="button">Une couleur</button>
+          <button id="a-bloc" type="button">Un bloc</button>
         </div>
-        <button id="inverser" type="button">Inverser les deux blocs</button>
+        <button id="degrade-a" class="choix-bloc" type="button"></button>
+        <h2 id="titre-b">Arrivée</h2>
+        <div class="onglets" role="group" aria-labelledby="titre-b">
+          <button id="b-couleur" type="button">Une couleur</button>
+          <button id="b-bloc" type="button">Un bloc</button>
+        </div>
+        <button id="degrade-b" class="choix-bloc" type="button"></button>
+        <button id="inverser" type="button">Inverser le départ et l'arrivée</button>
         <label for="nombre">Nombre de blocs</label>
         <select id="nombre"></select>
         <div id="mur" aria-hidden="true"></div>
@@ -75,6 +83,9 @@
         <div class="teinte"><canvas id="obtenue" width="32" height="32"></canvas><strong>Obtenue</strong><span id="obtenue-code"></span></div>
       </div>
       <p id="qualite"></p>
+      <h2 id="titre-piece">Recette</h2>
+      <div id="pieces" role="group" aria-label="Pièce d'armure"></div>
+      <div id="recette-cuir" class="fo-recette"></div>
       <ul id="colorants" class="carte"></ul>
       <p class="discret">Placez une pièce d'armure en cuir et toutes ces teintures ensemble dans l'établi, en une seule fois. Il faut ces teintures pour chaque pièce. La pièce ne doit jamais avoir été teinte : sinon, l'ancienne couleur se mélange aux nouvelles. Un chaudron d'eau enlève la teinture.</p>
     </div>
@@ -93,6 +104,12 @@
   </div>
   <ul id="liste-blocs"></ul>
 </dialog>
+<dialog id="regler" class="petit" aria-labelledby="titre-regler">
+  <h2 id="titre-regler"></h2>
+  <div id="reglage-degrade"></div>
+  <button id="fini" type="button" class="principal">Utiliser cette couleur</button>
+</dialog>
+<script src="base.js"></script>
 <script src="fiche.js"></script>
 <script src="donnees.js"></script>
 <script src="calcul.js"></script>

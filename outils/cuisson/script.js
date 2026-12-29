@@ -14,13 +14,12 @@ const ORDRE = ['haut_fourneau', 'fumoir', 'four', 'feu_de_camp'];
 function lire() {
   try { return JSON.parse(localStorage.getItem('etat')) || {}; } catch (e) { return {}; }
 }
-const etat = lire();              // { objet, quantite, nombre, appareil, possedes: { combustible: vrai ou faux } }
+const etat = lire();              // { objet, quantite, nombre, appareil, combustible: '' pour le choix automatique }
 const entier = (n, max) => Number.isInteger(n) && n >= 1 && n <= max;
 if (!entier(etat.quantite, 9999)) etat.quantite = 64;
 if (!entier(etat.nombre, 99)) etat.nombre = 1;
-const lus = etat.possedes || {};
-etat.possedes = {};
-COMBUSTIBLES.forEach((c) => { etat.possedes[c.id] = typeof lus[c.id] === 'boolean' ? lus[c.id] : c.courant; });
+delete etat.possedes;             // cases à cocher de la version 1.0.0
+if (!COMBUSTIBLES.some((c) => c.id === etat.combustible)) etat.combustible = '';
 function noter() {
   try { localStorage.setItem('etat', JSON.stringify(etat)); } catch (e) { /* mémoire pleine : on continue sans garder */ }
 }
@@ -92,7 +91,16 @@ function piles(n, pile) {
   const p = Math.floor(n / pile), r = n % pile;
   return ' (' + pluriel(p, 'pile', 'piles') + (r ? ' et ' + r : '') + ')';
 }
-const perdu = (p) => p < 0.01 ? 'Rien n\'est perdu' : 'Perte\u00a0: de quoi cuire ' + (Math.round(p * 10) / 10 || 0.1).toString().replace('.', ',') + ' objet' + (p >= 2 ? 's' : '') + ' de plus';
+const perdu = (p) => p < 0.01 ? 'tout est utilisé' : 'il reste de quoi cuire ' + (Math.round(p * 10) / 10 || 0.1).toString().replace('.', ',') + ' objet' + (p >= 2 ? 's' : '') + ' de plus';
+/** Une case arrondie, comme dans les recettes du catalogue. */
+function caseRecette(id, nombre, titre) {
+  const b = creer('button', 'case-recette');
+  b.type = 'button';
+  b.appendChild(vignette(id));
+  if (nombre > 1) b.appendChild(creer('b', '', milliers(nombre)));
+  b.setAttribute('aria-label', titre + ' : ' + (nombre > 1 ? nombre + ' × ' : '') + nom(id));
+  return Catalogue.lier(b, id);
+}
 const quantiteDe = (n, c) => milliers(n) + ' × ' + c.nom;
 
 function afficher() {
@@ -100,7 +108,7 @@ function afficher() {
   if (!possibles[etat.appareil]) etat.appareil = liste[0];
   noter();
   const a = APPAREILS[etat.appareil], info = APPAREIL[etat.appareil], q = etat.quantite, n = etat.nombre;
-  bouton($('objet'), etat.objet, nom(etat.objet), 'Donne\u00a0: ' + nom(possibles[etat.appareil]));
+  bouton($('objet'), etat.objet, nom(etat.objet), 'Toucher pour changer');
   Catalogue.lier($('voir-fiche'), etat.objet);
 
   $('appareils').textContent = '';
@@ -109,31 +117,33 @@ function afficher() {
     b.type = 'button';
     bouton(b, APPAREIL[x].bloc, APPAREIL[x].nom, temps(duree(APPAREILS[x], q, n)));
     b.setAttribute('aria-pressed', String(x === etat.appareil));
-    b.onclick = () => { etat.appareil = x; afficher(); $('appareils').children[liste.indexOf(x)].focus(); };
+    b.onclick = () => { etat.appareil = x; afficher(); Page.focus($('appareils').children[liste.indexOf(x)]); };
     $('appareils').appendChild(b);
   });
 
-  $('conseil').textContent = $('repartition').textContent = '';
-  $('combustibles').hidden = Boolean(a.places);
+  const donne = possibles[etat.appareil];
+  $('recette').textContent = $('repartition').textContent = '';
+  const fleche = () => { const f = creer('span', 'vers', '→'); f.setAttribute('aria-hidden', 'true'); return f; };
+  [caseRecette(etat.objet, q, 'À cuire'), fleche(), caseRecette(info.bloc, n, 'Appareil'), fleche(), caseRecette(donne, q, 'Résultat')]
+    .forEach((e) => $('recette').appendChild(e));
+  $('recette').lastChild.classList.add('obtenu');
+  $('obtenu').textContent = 'Vous obtenez';
+  $('obtenu').appendChild(creer('strong', '', milliers(q) + ' × ' + nom(donne) + piles(q, PILES[donne])));
+
   let groupes = repartition(q, n), meilleur = null;
+  $('combustible').hidden = Boolean(a.places);
   if (!a.places) {
-    const tous = comparer(a, COMBUSTIBLES, q, n), miens = tous.filter((x) => etat.possedes[x.combustible.id]);
-    meilleur = miens[0] || null;
-    afficherListe(miens.concat(tous.filter((x) => !etat.possedes[x.combustible.id])));
-    if (meilleur) {
-      const c = meilleur.combustible, t = creer('div');
-      groupes = meilleur.groupes;
-      t.appendChild(creer('small', '', 'Combustible le plus économique'));
-      t.appendChild(creer('strong', '', quantiteDe(meilleur.total, c) + piles(meilleur.total, PILES[c.image])));
-      t.appendChild(creer('small', '', perdu(meilleur.perte) + '.'));
-      $('conseil').appendChild(Catalogue.lier(vignette(c.image), c.image));
-      $('conseil').appendChild(t);
-    } else $('conseil').appendChild(creer('span', 'vignette')), $('conseil').appendChild(creer('div', '', 'Cochez au moins un combustible ci-dessous.'));
-  } else {
-    $('conseil').appendChild(Catalogue.lier(vignette('campfire'), 'campfire'));
-    $('conseil').appendChild(creer('strong', '', 'Aucun combustible'));
+    const tous = comparer(a, COMBUSTIBLES, q, n), auto = tous.find((x) => x.combustible.courant) || tous[0];
+    meilleur = tous.find((x) => x.combustible.id === etat.combustible) || auto;
+    groupes = meilleur.groupes;
+    const c = meilleur.combustible;
+    bouton($('combustible'), c.image, 'Combustible\u00a0: ' + quantiteDe(meilleur.total, c) + piles(meilleur.total, PILES[c.image]),
+      (etat.combustible ? '' : 'Le plus économique\u00a0: ') + perdu(meilleur.perte) + '. Toucher pour changer.');
+    afficherListe(tous, auto);
   }
-  $('duree').textContent = temps(meilleur ? meilleur.ticks : duree(a, q, n));
+  $('duree').textContent = 'en ';
+  $('duree').appendChild(creer('strong', '', temps(meilleur ? meilleur.ticks : duree(a, q, n))));
+  if (a.places) $('duree').appendChild(creer('span', '', ', sans combustible'));
 
   groupes.forEach((g) => {
     const seul = g.appareils === 1;
@@ -153,38 +163,37 @@ function afficher() {
   $('remarque').textContent = notes.join(' ');
 }
 
-function afficherListe(resultats) {
-  const ouverts = [].map.call(document.querySelectorAll('#liste details[open]'), (d) => d.dataset.id);
+/** Les combustibles, du plus économique au moins économique. */
+function afficherListe(resultats, auto) {
+  $('aide-combustible').textContent = 'Pour ' + milliers(etat.quantite) + ' × ' + nom(etat.objet) + '. Du plus économique au moins économique.';
   $('liste').textContent = '';
-  resultats.forEach((r) => {
-    const c = r.combustible, li = creer('li', 'carte' + (etat.possedes[c.id] ? '' : ' absent')), l = creer('label'), i = creer('input'), t = creer('span', '', c.nom);
-    i.type = 'checkbox';
-    i.id = 'c-' + c.id;
-    i.checked = etat.possedes[c.id];
-    i.onchange = () => { etat.possedes[c.id] = i.checked; afficher(); $(i.id).focus(); };
-    t.appendChild(creer('small', '', 'Il en faut ' + milliers(r.total) + piles(r.total, PILES[c.image])));
-    t.appendChild(creer('small', '', perdu(r.perte)));
-    l.appendChild(i);
-    l.appendChild(Catalogue.lier(vignette(c.image), c.image));
-    l.appendChild(t);
-    li.appendChild(l);
-    if (c.items.length > 1) {
-      const d = creer('details');
-      d.dataset.id = c.id;
-      d.open = ouverts.indexOf(c.id) >= 0;
-      d.appendChild(creer('summary', '', 'Voir les ' + c.items.length + ' objets possibles'));
-      const tous = creer('div', 'famille');
-      c.items.slice().sort((x, y) => nom(x).localeCompare(nom(y), 'fr')).forEach((id) => {
-        const b = creer('button', '', nom(id));
-        b.type = 'button';
-        tous.appendChild(Catalogue.lier(b, id));
-      });
-      d.appendChild(tous);
-      li.appendChild(d);
-    }
+  const ajouter = (id, image, texte, aide) => {
+    const li = creer('li'), b = creer('button', 'choix-objet');
+    b.type = 'button';
+    bouton(b, image, texte, aide);
+    b.setAttribute('aria-pressed', String(etat.combustible === id));
+    b.onclick = () => { etat.combustible = id; $('choisir-combustible').close(); afficher(); };
+    li.appendChild(b);
     $('liste').appendChild(li);
+    return li;
+  };
+  ajouter('', auto.combustible.image, 'Choix automatique', 'Le plus économique des combustibles courants\u00a0: ' + quantiteDe(auto.total, auto.combustible));
+  resultats.forEach((r) => {
+    const c = r.combustible, li = ajouter(c.id, c.image, quantiteDe(r.total, c) + piles(r.total, PILES[c.image]), perdu(r.perte).replace(/^./, (x) => x.toUpperCase()));
+    if (c.items.length < 3) return;      // un ou deux objets : leur nom est déjà écrit
+    const d = creer('details'), tous = creer('div', 'famille');
+    d.appendChild(creer('summary', '', 'Voir les ' + c.items.length + ' objets possibles'));
+    c.items.slice().sort((x, y) => nom(x).localeCompare(nom(y), 'fr')).forEach((id) => {
+      const b = creer('button', '', nom(id));
+      b.type = 'button';
+      tous.appendChild(Catalogue.lier(b, id));
+    });
+    d.appendChild(tous);
+    li.appendChild(d);
   });
 }
+$('combustible').onclick = () => { $('choisir-combustible').showModal(); $('choisir-combustible').scrollTop = 0; };
+$('fermer-combustible').onclick = () => $('choisir-combustible').close();
 
 /* ---------- Choix de l'objet ---------- */
 

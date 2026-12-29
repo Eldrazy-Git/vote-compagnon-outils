@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width">
 <title>Cuisson</title>
 <link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="fiche.css">
 </head>
@@ -25,18 +26,13 @@
     <div id="appareils" role="group" aria-labelledby="titre-appareils"></div>
 
     <section id="resultat" class="carte" role="status">
-      <span class="discret">Durée réelle</span>
-      <strong id="duree"></strong>
-      <div id="conseil"></div>
+      <div id="recette"></div>
+      <p id="obtenu"></p>
+      <p id="duree"></p>
       <ul id="repartition"></ul>
     </section>
+    <button id="combustible" class="choix-objet" type="button"></button>
     <p id="remarque" class="discret"></p>
-
-    <div id="combustibles">
-      <h2>Comparer les combustibles</h2>
-      <p class="discret">Cochez ceux que vous avez. Le conseil est celui qui brûle le moins pour rien.</p>
-      <ul id="liste"></ul>
-    </div>
   </div>
   <div class="langue"></div>
   <p class="discret">Minecraft Java <span id="version"></span></p>
@@ -52,6 +48,15 @@
   </div>
   <ul id="objets"></ul>
 </dialog>
+<dialog id="choisir-combustible" aria-labelledby="titre-combustible">
+  <div class="tete-dialogue">
+    <h2 id="titre-combustible">Choisir un combustible</h2>
+    <button id="fermer-combustible" type="button">Fermer</button>
+    <p id="aide-combustible" class="discret"></p>
+  </div>
+  <ul id="liste"></ul>
+</dialog>
+<script src="base.js"></script>
 <script src="fiche.js"></script>
 <script src="donnees.js"></script>
 <script src="calcul.js"></script>

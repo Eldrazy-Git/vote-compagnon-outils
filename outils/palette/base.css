@@ -1,0 +1,17 @@
+/* Toucher, coches, curseurs : aux couleurs du thème. Chaque outil a sa propre copie de ce fichier et de base.js. */
+* { -webkit-tap-highlight-color: transparent; }
+button:active, summary:active, a:active, .ouvre-fiche:active { opacity: .75; }
+.doigt :focus { outline: none; }
+
+input[type=checkbox] { -webkit-appearance: none; appearance: none; position: relative; width: 24px; height: 24px; min-height: 0; margin: 0; padding: 0; border: 2px solid var(--discret); border-radius: 7px; background: var(--case); }
+input[type=checkbox]:checked { border-color: var(--accent); background: var(--accent); }
+input[type=checkbox]:checked::after { content: ''; position: absolute; left: 6px; top: 1px; box-sizing: content-box; width: 5px; height: 11px; border: solid var(--sur-accent); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+input[type=checkbox]:disabled { opacity: .4; }
+
+input[type=range] { -webkit-appearance: none; appearance: none; height: 48px; padding: 0; border: 0; background: none; }
+input[type=range]::-webkit-slider-runnable-track { height: 10px; border: 1px solid var(--ligne); border-radius: 5px; background: var(--case); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10px; border: 3px solid var(--fond); border-radius: 50%; background: var(--accent); }
+
+progress { -webkit-appearance: none; appearance: none; border: 0; }
+progress::-webkit-progress-bar { border-radius: 6px; background: var(--case); }
+progress::-webkit-progress-value { border-radius: 6px; background: var(--accent); }

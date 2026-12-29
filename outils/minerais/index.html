@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width">
 <title>Minerais</title>
 <link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="fiche.css">
 </head>
@@ -21,11 +22,14 @@
     <div id="bloc-zone"><label for="zone">Biome</label><select id="zone"></select></div>
     <dl id="fiche" class="carte"></dl>
     <h2 id="titre-graphique">Répartition selon la hauteur</h2>
-    <p class="discret">Plus la forme est large, plus le minerai est fréquent. Touchez une hauteur pour voir sa valeur.</p>
+    <p class="discret">Plus la forme est large, plus le minerai est fréquent. Touchez le graphique, ou écrivez une hauteur dessous.</p>
     <div id="graphique" class="carte"></div>
-    <label for="lecture">Hauteur Y lue sur le graphique</label>
-    <input id="lecture" type="range">
-    <p id="valeur" role="status"></p>
+    <div class="lire">
+      <label for="valeur-y">Hauteur Y</label>
+      <input id="valeur-y" type="text" inputmode="text" autocomplete="off" maxlength="4" aria-describedby="valeur">
+      <p id="valeur" role="status"></p>
+    </div>
+    <input id="lecture" type="range" aria-label="Hauteur Y lue sur le graphique">
     <p id="grand-filon" class="discret"></p>
   </section>
 
@@ -50,6 +54,7 @@
   <div class="langue"></div>
   <p class="discret">Minecraft Java <span id="version"></span>. Affichez votre hauteur en jeu avec F3.</p>
 </main>
+<script src="base.js"></script>
 <script src="fiche.js"></script>
 <script src="donnees.js"></script>
 <script src="calcul.js"></script>

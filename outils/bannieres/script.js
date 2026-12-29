@@ -178,21 +178,19 @@ function afficher() {
   const [page, id, numero] = location.hash.slice(1).split('/');
   const n = Number(numero);
   const montree = page === 'fiche' || page === 'etape' ? (id === 'brouillon' ? brouillon : trouver(id)) : null;
-  const vue = !montree ? (page === 'editeur' || page === 'modeles' ? page : 'accueil')
+  const vue = !montree ? (['editeur', 'modeles', 'galerie', 'importer'].indexOf(page) >= 0 ? page : 'accueil')
     : page === 'etape' && n >= 1 && n <= montree.motifs.length + 1 ? 'etape' : 'fiche';
   const quittee = $('etape').hidden ? 0 : etapeVue;
-  ['accueil', 'modeles', 'editeur', 'fiche', 'etape'].forEach((v) => { $(v).hidden = v !== vue; });
+  ['accueil', 'modeles', 'galerie', 'importer', 'editeur', 'fiche', 'etape'].forEach((v) => { $(v).hidden = v !== vue; });
   if (vue === 'fiche') afficherFiche(montree, id);
   else if (vue === 'etape') afficherEtape(montree, id, Math.floor(n));
   else if (vue === 'editeur') afficherEditeur();
   else if (vue === 'modeles') afficherModeles();
+  else if (vue === 'galerie') afficherGalerie();
   else afficherAccueil();
-  window.scrollTo(0, 0);
   // De retour d'une étape : la fiche se replace dessus
-  if (vue === 'fiche' && quittee) {
-    const carte = $('etapes').querySelectorAll('button')[quittee - 1];
-    if (carte) { carte.scrollIntoView({ block: 'center' }); carte.focus({ preventScroll: true }); }
-  }
+  const carte = vue === 'fiche' && quittee ? $('etapes').querySelectorAll('button')[quittee - 1] : null;
+  if (carte) { Page.montrer(carte, 'center'); Page.focus(carte); } else Page.haut();
 }
 window.onpopstate = afficher;
 document.querySelectorAll('.retour:not(#etape-retour)').forEach((b) => { b.onclick = accueil; });
@@ -263,6 +261,84 @@ document.querySelectorAll('#genres button').forEach((b) => { b.onclick = () => r
   COULEURS.forEach((c) => { const o = creer('option', '', c.nom); o.value = c.id; $(id).appendChild(o); });
   $(id).onchange = () => reglerModeles(cle, $(id).value);
 });
+
+/* ---------- Galerie en ligne ---------- */
+
+let pageGalerie = lire('galerie');
+if (!(Number.isInteger(pageGalerie) && pageGalerie >= 1)) pageGalerie = 1;
+let pagesGalerie = pageGalerie, demande = 0;
+const pagesLues = {};            // pages déjà reçues, pour ne pas les redemander au site
+
+function carteGalerie(b) {
+  const carte = carteBanniere(b, () => ouvrir({ id: null, nom: b.nom, fond: b.fond, motifs: b.motifs }));
+  if (b.auteur) carte.appendChild(creer('small', '', 'par ' + b.auteur));
+  return carte;
+}
+function afficherGalerie() {
+  const numero = ++demande, page = pageGalerie;
+  const boutons = (occupe) => {
+    $('page').value = page;
+    $('page-avant').disabled = occupe || page <= 1;
+    $('page-apres').disabled = occupe || page >= pagesGalerie;
+  };
+  const montrer = (g) => {
+    // Celles qui ont trop de motifs ne se fabriquent pas au métier à tisser
+    const bonnes = g.bannieres.filter(valide), trop = g.bannieres.length - bonnes.length;
+    pagesGalerie = Math.max(g.pages, page);
+    $('etat-galerie').textContent = 'Page ' + page + ' sur ' + pagesGalerie + '.' + (trop ? ' ' + trop + (trop > 1 ? ' bannières cachées : elles ont' : ' bannière cachée : elle a') + ' plus de ' + MAX_MOTIFS + ' motifs et ne se fabrique' + (trop > 1 ? 'nt' : '') + ' pas en jeu.' : '');
+    bonnes.forEach((b) => $('liste-galerie').appendChild(carteGalerie(b)));
+    boutons(false);
+  };
+  $('liste-galerie').textContent = '';
+  $('relancer').hidden = true;
+  boutons(true);
+  if (pagesLues[page]) { montrer(pagesLues[page]); return; }
+  $('etat-galerie').textContent = 'Chargement…';
+  fetch(Import.adresse(page), { credentials: 'omit' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }).then((html) => {
+    const g = Import.lireGalerie(html);
+    if (!g.bannieres.length) throw new Error('page vide');
+    pagesLues[page] = g;
+    if (numero === demande) montrer(g);
+  }).catch(() => {
+    if (numero !== demande) return;
+    $('etat-galerie').textContent = 'La galerie ne répond pas. Vérifiez votre connexion. Le reste de l\'outil fonctionne sans Internet.';
+    $('relancer').hidden = false;
+    boutons(false);
+  });
+}
+function allerPage(n) {
+  pageGalerie = Math.max(1, Math.min(pagesGalerie, n));
+  ecrire('galerie', pageGalerie);
+  afficherGalerie();
+  Page.haut();
+}
+$('voir-galerie').onclick = () => aller('galerie');
+$('relancer').onclick = afficherGalerie;
+$('page-avant').onclick = () => allerPage(pageGalerie - 1);
+$('page-apres').onclick = () => allerPage(pageGalerie + 1);
+$('page').onfocus = () => $('page').select();
+$('page').onchange = () => { const n = Number($('page').value); if (Number.isInteger(n) && n >= 1) allerPage(n); else $('page').value = pageGalerie; };
+
+/* ---------- Importer un lien ou une commande ---------- */
+
+$('voir-importer').onclick = () => aller('importer');
+/** La bannière collée, ou la raison de son refus. */
+function lireColle() {
+  const texte = $('code').value;
+  if (!texte.trim()) return { avis: '' };
+  const b = Import.lire(texte);
+  if (!b) return { avis: 'Aucune bannière reconnue dans ce texte.' };
+  if (b.motifs.length > MAX_MOTIFS) return { avis: 'Cette bannière a ' + b.motifs.length + ' motifs. Le métier à tisser s\'arrête à ' + MAX_MOTIFS + ' : elle ne se fabrique pas en jeu.' };
+  b.nom = '';
+  if (!valide(b)) return { avis: 'Cette bannière contient un motif inconnu.' };
+  return { avis: decrire(b) + '.', banniere: { id: null, nom: '', fond: b.fond, motifs: b.motifs } };
+}
+$('code').oninput = () => {
+  const r = lireColle();
+  $('avis-import').textContent = r.avis;
+  $('importer-code').disabled = !r.banniere;
+};
+$('importer-code').onclick = () => { const r = lireColle(); if (r.banniere) ouvrir(r.banniere); };
 $('nouvelle').onclick = () => ouvrir(vierge());
 $('reprendre').onclick = () => aller('editeur');
 
@@ -370,7 +446,7 @@ function afficherCalques() {
     bouton(zone, plus, 'Ajouter un motif', () => { pinceauVisible(); choix = l.length + 1; afficherCalques(); });
   }
   Array.from(zone.children).forEach((b, i) => b.setAttribute('aria-pressed', i === choix));
-  if (focus) zone.children[choix].focus();
+  if (focus) Page.focus(zone.children[choix]);
 
   const pose = choix > 0 && !estNouveau();
   $('etat').textContent = choix === 0 ? 'Fond : ' + COULEUR[brouillon.fond].nom.toLowerCase()

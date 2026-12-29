@@ -2,11 +2,16 @@
   "$schema": "../../schema/tool.schema.json",
   "id": "bannieres",
   "nom": "Atelier de bannières",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "auteur": "MC - Vote Compagnon",
-  "description": "Dessinez vos bannières ou partez d'un modèle, gardez-les et suivez la fiche pour les fabriquer en jeu.",
+  "description": "Dessinez vos bannières, partez d'un modèle ou d'une galerie en ligne, et suivez la fiche pour les fabriquer en jeu.",
   "icone": "icone.png",
   "api": 1,
   "publie": true,
-  "internet": []
+  "internet": [
+    {
+      "domaine": "needcoolershoes.com",
+      "raison": "Afficher sa galerie de bannières"
+    }
+  ]
 }

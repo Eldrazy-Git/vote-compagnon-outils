@@ -73,7 +73,7 @@ function afficherChoix() {
     coche.onchange = () => {
       if (coche.checked) c[e.id] = e.max; else delete c[e.id];
       change();
-      $(coche.id).focus();
+      Page.focus($(coche.id));
     };
     etiquette.appendChild(coche);
     etiquette.appendChild(texte);
@@ -95,7 +95,7 @@ function afficherChoix() {
         niveau.appendChild(o);
       }
       niveau.value = c[e.id];
-      niveau.onchange = () => { c[e.id] = Number(niveau.value); change(); $(niveau.id).focus(); };
+      niveau.onchange = () => { c[e.id] = Number(niveau.value); change(); Page.focus($(niveau.id)); };
       li.appendChild(niveau);
     }
     $('choix').appendChild(li);
@@ -159,7 +159,7 @@ function afficherSets() {
       etat.choix[o] = {};
       s.ids.forEach((id) => { etat.choix[o][id] = ENCHANTEMENT[id].max; });
       change();
-      $('sets').children[SETS[o].indexOf(s)].focus();
+      Page.focus($('sets').children[SETS[o].indexOf(s)]);
     };
     $('sets').appendChild(b);
   });

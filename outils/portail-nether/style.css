@@ -1,0 +1,39 @@
+[hidden] { display: none !important; }
+main { max-width: 640px; margin: 0 auto; padding: 16px; }
+h2 { margin: 24px 0 8px; font-size: 18px; }
+p { margin: 0 0 12px; }
+label { display: block; font-weight: 700; }
+.discret, small { color: var(--discret); font-size: 15px; font-weight: 400; }
+.carte { background: var(--carte); border-radius: 16px; padding: 12px; }
+button, input { width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: var(--relief); color: var(--texte); font: inherit; font-weight: 700; }
+button { padding: 8px 12px; }
+button:disabled { opacity: .4; cursor: default; }
+input { padding: 0 12px; border: 1px solid var(--ligne); background: var(--carte); font-size: 18px; }
+input[aria-invalid=true] { border: 2px solid var(--erreur, #e07a6a); }
+[aria-pressed=true], .principal { background: var(--accent); color: var(--sur-accent); }
+.deux { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr)); gap: 8px; margin-bottom: 12px; }
+output { display: block; padding: 20px; }
+output small, output strong { display: block; }
+output strong { font-size: 28px; line-height: 1.3; overflow-wrap: anywhere; }
+#res, #proches span { white-space: pre-wrap; }
+#aide-seed { margin-top: 8px; }
+
+#plan { display: block; width: 100%; height: 340px; border: 1px solid var(--ligne); border-radius: 12px; background: var(--case); touch-action: none; }
+.legende { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 12px; margin: 12px 0; padding: 0; list-style: none; font-size: 15px; }
+.legende li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; align-items: center; }
+.legende i { height: 18px; border-radius: 3px; }
+.slime { background: var(--valide); }
+.vous { border: 3px solid var(--accent); border-radius: 50% !important; }
+#detail { min-height: 3em; }
+#proches { margin: 0 0 12px; padding: 0; list-style: none; }
+#proches li { margin-bottom: 8px; }
+#proches button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; text-align: left; }
+
+dialog { width: calc(100% - 16px); max-width: 640px; max-height: calc(100% - 16px); overflow: auto; margin: auto; padding: 16px; border: 1px solid var(--ligne); border-radius: 16px; background: var(--carte); color: var(--texte); }
+dialog::backdrop { background: rgba(0, 0, 0, .6); }
+dialog h2 { margin-top: 0; }
+dialog .deux { margin: 12px 0 0; }
+#image { display: block; max-width: 100%; margin: 0 auto 12px; border-radius: 8px; touch-action: none; }
+#extrait { display: block; max-width: 100%; margin: 0 auto 12px; }
+#seed-lue { background: var(--fond); }
+#avis { margin: 8px 0 0; }

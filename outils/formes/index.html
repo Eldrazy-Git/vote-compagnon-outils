@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width">
 <title>Formes géométriques</title>
 <link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -44,6 +45,14 @@
   </section>
 
   <div id="couches">
+    <h2>Couche par couche</h2>
+    <p class="discret">Construisez du bas vers le haut, une couche de 1 bloc de haut à la fois. Voici la forme vue de côté : touchez-la pour choisir une couche.</p>
+    <canvas id="profil" role="img"></canvas>
+    <ul class="legende">
+      <li><i class="bloc"></i>Couche choisie</li>
+      <li><i class="centre"></i>Couches terminées</li>
+      <li><i class="reste"></i>Couches à faire</li>
+    </ul>
     <div class="couche">
       <button id="dessous" type="button" aria-label="Couche en dessous"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
       <div id="titre-couche" role="status"></div>
@@ -52,18 +61,16 @@
     <input id="curseur" type="range" min="1" value="1" aria-label="Numéro de la couche">
   </div>
 
+  <h2 id="titre-plan"></h2>
   <div id="vue" tabindex="0" aria-label="Plan vu de dessus">
     <div id="espace"><canvas id="plan" role="img"></canvas></div>
   </div>
-  <div class="zoom">
-    <button id="moins" type="button" aria-label="Réduire le plan"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-    <button id="entier" type="button">Tout voir</button>
-    <button id="plus" type="button" aria-label="Agrandir le plan"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-  </div>
+  <p id="aide-zoom" class="discret">Écartez deux doigts sur le plan pour l'agrandir, ou touchez-le deux fois.</p>
+  <button id="entier" type="button" hidden>Revoir tout le plan</button>
   <ul class="legende">
     <li><i class="bloc"></i>Bloc à poser</li>
     <li><i class="centre"></i><span id="centre"></span></li>
-    <li id="legende-dessous"><i class="sous"></i>Couche du dessous, déjà posée</li>
+    <li id="legende-dessous"><i class="sous"></i><span></span></li>
     <li id="legende-traits"><i class="trait"></i>Trait épais tous les 5 blocs</li>
   </ul>
 
@@ -86,6 +93,7 @@
   </div>
 </dialog>
 
+<script src="base.js"></script>
 <script src="calcul.js"></script>
 <script src="script.js"></script>
 </body>

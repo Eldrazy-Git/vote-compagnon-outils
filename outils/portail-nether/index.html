@@ -3,37 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<title>Portail du Nether</title>
+<title>Nether et chunks à slimes</title>
 <link rel="stylesheet" href="/theme.css">
-<style>
-  body { padding: 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .sens, .xz { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  button, input { width: 100%; box-sizing: border-box; height: 52px; border: 0; border-radius: 12px; background: var(--carte); color: var(--texte); font: inherit; font-weight: 700; }
-  input { padding: 0 14px; font-size: 18px; }
-  button[aria-pressed="true"] { background: var(--accent); color: var(--sur-accent); }
-  label { font-weight: 700; }
-  output { display: block; background: var(--carte); border-radius: 16px; padding: 20px; font-size: 30px; font-weight: 800; }
-  small { display: block; font-size: 15px; font-weight: 400; color: var(--discret); }
-</style>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="sens">
-  <button type="button" data-sens="nether" aria-pressed="true">Depuis l'Overworld</button>
-  <button type="button" data-sens="overworld" aria-pressed="false">Depuis le Nether</button>
-</div>
-<div class="xz">
-  <label>X <input id="x" inputmode="numeric" value="800"></label>
-  <label>Z <input id="z" inputmode="numeric" value="-240"></label>
-</div>
-<output><small id="ou"></small><span id="res"></span></output>
-<script>
-  let sens = 'nether';
-  const $ = (id) => document.getElementById(id);
-  const conv = (v) => { const n = parseInt(v, 10) || 0; return sens === 'nether' ? Math.floor(n / 8) : n * 8; };
-  const calculer = () => { $('ou').textContent = sens === 'nether' ? 'Dans le Nether' : "Dans l'Overworld"; $('res').textContent = `X ${conv($('x').value)}  Z ${conv($('z').value)}`; };
-  document.querySelectorAll('[data-sens]').forEach((b) => { b.onclick = () => { sens = b.dataset.sens; document.querySelectorAll('[data-sens]').forEach((c) => c.setAttribute('aria-pressed', c === b)); calculer(); }; });
-  $('x').oninput = $('z').oninput = calculer;
-  calculer();
-</script>
+<main>
+  <div class="deux" role="group" aria-label="Partie de l'outil">
+    <button id="onglet-portail" type="button">Portail du Nether</button>
+    <button id="onglet-slimes" type="button">Chunks à slimes</button>
+  </div>
+
+  <section id="portail">
+    <div class="deux" role="group" aria-label="Sens">
+      <button type="button" data-sens="nether">Depuis l'Overworld</button>
+      <button type="button" data-sens="overworld">Depuis le Nether</button>
+    </div>
+    <div class="deux">
+      <label>X <input id="x" type="text" autocomplete="off" maxlength="9"></label>
+      <label>Z <input id="z" type="text" autocomplete="off" maxlength="9"></label>
+    </div>
+    <output class="carte"><small id="ou"></small><strong id="res"></strong></output>
+  </section>
+
+  <section id="slimes" hidden>
+    <label for="seed">Seed du monde</label>
+    <input id="seed" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" aria-describedby="aide-seed">
+    <p id="aide-seed" class="discret">Elle s'affiche en jeu avec la commande /seed. Sur un serveur, demandez-la à l'administrateur.</p>
+    <div id="photo" hidden>
+      <button id="prendre" type="button">Lire la seed sur une photo</button>
+      <input id="fichier" type="file" accept="image/*" hidden>
+    </div>
+
+    <div id="carte-slimes" hidden>
+      <h2>Votre position</h2>
+      <div class="deux">
+        <label>X <input id="px" type="text" autocomplete="off" maxlength="9"></label>
+        <label>Z <input id="pz" type="text" autocomplete="off" maxlength="9"></label>
+      </div>
+      <h2>Carte</h2>
+      <p class="discret">Le nord est en haut. Glissez pour vous déplacer, écartez deux doigts pour agrandir, touchez un chunk pour voir ses coordonnées.</p>
+      <canvas id="plan" tabindex="0" role="img" aria-label="Carte des chunks à slimes"></canvas>
+      <ul class="legende">
+        <li><i class="slime"></i>Chunk à slimes</li>
+        <li><i class="vous"></i>Votre position</li>
+      </ul>
+      <p id="detail" class="carte" role="status"></p>
+      <button id="recentrer" type="button">Revenir à ma position</button>
+      <h2>Les plus proches de vous</h2>
+      <ol id="proches"></ol>
+      <p class="discret">Dans ces chunks, les slimes apparaissent sous la hauteur Y 40, même à la lumière. Un chunk mesure 16 × 16 blocs. Cette carte vaut pour Minecraft Java.</p>
+    </div>
+  </section>
+</main>
+
+<dialog id="lecture" aria-labelledby="titre-lecture">
+  <h2 id="titre-lecture">Lire la seed</h2>
+  <p id="consigne">Encadrez le nombre avec le doigt, au plus près.</p>
+  <canvas id="image"></canvas>
+  <div id="lu" hidden>
+    <canvas id="extrait"></canvas>
+    <label for="seed-lue">Seed lue</label>
+    <input id="seed-lue" type="text" autocomplete="off" maxlength="40">
+    <p id="avis" class="discret" role="status"></p>
+  </div>
+  <div class="deux">
+    <button id="annuler" type="button">Annuler</button>
+    <button id="utiliser" type="button" class="principal" disabled>Utiliser</button>
+  </div>
+</dialog>
+<script src="base.js"></script>
+<script src="slime.js"></script>
+<script src="lecture.js"></script>
+<script src="script.js"></script>
 </body>
 </html>

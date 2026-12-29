@@ -14,7 +14,7 @@ L'adresse lue par l'application est `https://eldrazy-git.github.io/vote-compagno
 ## Créer un outil
 
 1. Copiez `modele/` dans `outils/mon-outil/`. Le nom du dossier est l'identifiant : minuscules, chiffres et tirets.
-2. Remplissez `tool.json` et remplacez `icone.png` (192 × 192).
+2. Remplissez `tool.json` et remplacez `icone.png` (192 × 192). N'y mettez que deux couleurs, `#2E3E59` pour le fond et `#DCC47C` pour le dessin : l'application les remplace par celles du thème.
 3. Testez : `python scripts/outils.py servir`, puis ouvrez http://localhost:8000.
 4. Vérifiez : `python scripts/outils.py verifier`.
 5. Ouvrez une pull request.
@@ -35,7 +35,7 @@ L'application fonctionne dès Android 10, avec un moteur web parfois jamais mis 
 
 | Adresse | Contenu |
 |---|---|
-| `/catalogue/infos.json` | `api`, `minecraft`, `langue`, `ouvrir` |
+| `/catalogue/infos.json` | `api`, `minecraft`, `langue`, `ouvrir`, `choixLangue`, `photo` |
 | `/catalogue/items.json` | Liste : `id`, `nom`, `nom_en`, `categorie`, `pile`, `durabilite` (ou `null`), `image` |
 | `/catalogue/recettes.json` | Par `id` : liste de recettes, avec `type`, `libre`, `quantite` et `grille` |
 | `/catalogue/images/<id>.png` | Image de l'item |
@@ -60,6 +60,12 @@ Si `ouvrir` vaut `true`, un lien `<a href="/catalogue/ouvrir/<id>">` ouvre la fi
 
 Pour afficher les noms dans cette langue et ouvrir la fiche d'un objet au toucher, copiez `fiche.js` et `fiche.css` d'un outil existant (mode d'emploi en haut de `fiche.js`).
 
+Si `choixLangue` vaut `true`, l'application propose le choix de la langue dans les détails de l'outil (menu ⋮) : n'ajoutez pas de bouton de langue dans la page. `fiche.js` s'en occupe.
+
+Si `photo` vaut `true`, un `<input type="file" accept="image/*">` laisse l'utilisateur prendre ou choisir une image. Seuls les outils sans accès à Internet y ont droit. Sinon, cachez le bouton.
+
+Copiez aussi `base.css` (après `/theme.css`) et `base.js` (avant vos scripts) : coches et curseurs aux couleurs du thème, pas de flash au toucher, et `Page.haut()` ou `Page.montrer(element)` pour un défilement doux.
+
 `localStorage` fonctionne. Il est propre à chaque outil et effacé à la désinstallation.
 
 ## Ce qui est refusé
@@ -67,7 +73,7 @@ Pour afficher les noms dans cette langue et ouvrir la fiche d'un objet au touche
 - Le code chargé depuis Internet, `eval`, les iframes et les service workers. Les bibliothèques vont dans le dossier.
 - Un domaine non déclaré, `http://`, une adresse IP.
 - Un champ de mot de passe.
-- WebRTC, les cookies, la position, la caméra, le micro, les téléchargements et le choix de fichier : l'application les bloque.
+- WebRTC, les cookies, la position, la caméra en direct, le micro, les téléchargements et le choix de fichier (sauf une image, voir `photo`) : l'application les bloque.
 - Plus de 5 Mo ou de 200 fichiers.
 
 La vérification automatique attrape les erreurs courantes. **Elle ne remplace pas la relecture du code.**
