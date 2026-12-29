@@ -73,6 +73,8 @@ Copiez aussi `base.css` (après `/theme.css`) et `base.js` (avant vos scripts) :
 - Le code chargé depuis Internet, `eval`, les iframes et les service workers. Les bibliothèques vont dans le dossier.
 - Un domaine non déclaré, `http://`, une adresse IP.
 - Un champ de mot de passe.
+- `onclick="…"`, `javascript:` et `document.write` : utilisez `addEventListener` et `textContent`.
+- Un cadre ou une balise `<link>` créés par le code, une préconnexion, un script dans un SVG.
 - WebRTC, les cookies, la position, la caméra en direct, le micro, les téléchargements et le choix de fichier (sauf une image, voir `photo`) : l'application les bloque.
 - Plus de 5 Mo ou de 200 fichiers.
 

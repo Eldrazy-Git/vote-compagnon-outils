@@ -5,7 +5,7 @@
   python scripts/outils.py publier [dossier]   crée index.json et un ZIP par outil (défaut : public)
   python scripts/outils.py servir [port]       ouvre les outils dans le navigateur, avec un faux catalogue
 """
-import hashlib, http.server, json, re, struct, sys, zipfile
+import base64, hashlib, http.server, json, re, struct, sys, zipfile
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -26,7 +26,11 @@ INTERDITS = [
     (re.compile(r"@import\s+(url\()?\s*[\"']?(https?:)?//", re.I), "style chargé depuis Internet"),
     (re.compile(r"\beval\s*\(|\bnew\s+Function\s*\("), "eval ou new Function"),
     (re.compile(r"serviceWorker\s*\.\s*register"), "service worker"),
-    (re.compile(r"<(iframe|object|embed)\b", re.I), "iframe, object ou embed"),
+    (re.compile(r"<(iframe|frame|object|embed)\b|createElement(NS)?\([^)]*[\"'`](iframe|frame|object|embed|link)[\"'`]", re.I), "iframe, object, embed ou link créé par le code"),
+    (re.compile(r"RTCPeerConnection|WebTransport\b"), "WebRTC ou WebTransport"),
+    (re.compile(r"\b(preconnect|dns-prefetch)\b", re.I), "préconnexion à une adresse"),
+    (re.compile(r"javascript:|<[a-z][^>]*\son[a-z]+\s*=\s*[\"']", re.I), "javascript: ou onclick=\"…\" (utilisez addEventListener)"),
+    (re.compile(r"document\s*\.\s*write"), "document.write"),
     (re.compile(r"type\s*=\s*[\"']?password", re.I), "champ de mot de passe"),
 ]
 APPELS = re.compile(r"\b(?:https?|wss?)://([A-Za-z0-9.-]+)")
@@ -115,6 +119,8 @@ def verifier(d):
             except UnicodeDecodeError:
                 err.append(f"{nom} : doit être en UTF-8")
                 continue
+            if f.suffix.lower() == ".svg" and re.search(r"<script", texte, re.I):
+                err.append(f"{nom} : script dans un SVG, refusé")
             for motif, quoi in INTERDITS:
                 if motif.search(texte):
                     err.append(f"{nom} : {quoi}, refusé")
@@ -163,10 +169,12 @@ def publier(sortie):
     print(f"\n{len(index)} outil(s) dans {sortie / 'index.json'}")
 
 
-def politique(fiche):
+def politique(fiche, page=""):
     """La même règle que dans l'application."""
     hotes = "".join(" https://" + n["domaine"] for n in fiche.get("internet", []))
-    return ("default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self'; "
+    scripts = "".join(" 'sha256-" + base64.b64encode(hashlib.sha256(s.encode()).digest()).decode() + "'"
+                      for s in re.findall(r"<script(?:\s[^>]*)?>(.*?)</script", page.replace("\r\n", "\n"), re.I | re.S) if s.strip())
+    return (f"default-src 'none'; script-src 'self'{scripts}; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self'; "
             f"img-src 'self' data: blob:{hotes}; connect-src 'self'{hotes}; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'")
 
 
@@ -202,7 +210,7 @@ class Serveur(http.server.BaseHTTPRequestHandler):
         entetes = []
         if f.suffix == ".html":
             fiche, _ = verifier(base)
-            entetes = [("Content-Security-Policy", politique(fiche or {}))]
+            entetes = [("Content-Security-Policy", politique(fiche or {}, f.read_text("utf-8")))]
         return self.envoyer(f.read_bytes(), TYPES[f.suffix], entetes)
 
     def log_message(self, *a):
