@@ -8,7 +8,8 @@ label { display: block; font-weight: 700; }
 button, input { width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: var(--relief); color: var(--texte); font: inherit; font-weight: 700; }
 button { padding: 8px 12px; }
 button:disabled { opacity: .4; cursor: default; }
-input { padding: 0 12px; border: 1px solid var(--ligne); background: var(--carte); font-size: 18px; }
+select { width: 100%; min-height: 48px; border-radius: 12px; color: var(--texte); font: inherit; }
+input, select { padding: 0 12px; border: 1px solid var(--ligne); background: var(--carte); font-size: 18px; }
 input[aria-invalid=true] { border: 2px solid var(--erreur, #e07a6a); }
 [aria-pressed=true], .principal { background: var(--accent); color: var(--sur-accent); }
 .deux { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr)); gap: 8px; margin-bottom: 12px; }

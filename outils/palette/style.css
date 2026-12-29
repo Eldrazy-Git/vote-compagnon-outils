@@ -29,8 +29,9 @@ progress { display: block; width: 100%; height: 12px; margin: 8px 0; }
 .case input { width: 24px; height: 24px; margin: 0; }
 
 .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.75em, 1fr)); gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
-.grille button { height: 100%; padding: 8px 4px; font-size: 14px; font-weight: 400; line-height: 1.25; overflow-wrap: anywhere; }
-.grille .vignette { margin: 0 auto 4px; }
+.grille button { display: flex; flex-direction: column; justify-content: flex-start; align-items: center; height: 100%; padding: 8px 4px; font-size: 14px; font-weight: 400; line-height: 1.25; overflow-wrap: anywhere; }
+.grille .vignette { flex: none; margin: 0 0 4px; }
+.grille button span:not(.vignette) { max-width: 100%; -webkit-hyphens: auto; hyphens: auto; }
 .grille small { display: block; font-size: 13px; }
 #inverser { margin-bottom: 12px; }
 #mur { display: flex; margin: 16px 0 12px; padding: 8px; border-radius: 12px; background: var(--case); }

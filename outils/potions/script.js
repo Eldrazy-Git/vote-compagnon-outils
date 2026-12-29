@@ -3,8 +3,8 @@
 const $ = (id) => document.getElementById(id);
 const FORMES = [['potion', 'À boire'], ['splash_potion', 'Jetable'], ['lingering_potion', 'Persistante']];
 const VERSIONS = [['', 'Normale'], ['long_', 'Prolongée'], ['strong_', 'Renforcée']];
-/* Dessin d'une étape : 'application' (cases du catalogue) ou 'jeu' (menu de l'alambic de Minecraft, alambic.png). */
-const AFFICHAGE = 'application';
+/* Dessin d'une étape : cases du catalogue, ou menu de l'alambic de Minecraft (alambic.png). */
+const AFFICHAGES = [['application', 'Application'], ['jeu', 'Minecraft']];
 const ROMAINS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
 
 /* ---------- État, gardé d'une fois sur l'autre ---------- */
@@ -12,9 +12,10 @@ const ROMAINS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
 function lire() {
   try { return JSON.parse(localStorage.getItem('etat')) || {}; } catch (e) { return {}; }
 }
-const etat = lire();              // { potion, forme, version, quantite, recette }
+const etat = lire();              // { potion, forme, version, quantite, recette, affichage }
 if (!FORMES.some((f) => f[0] === etat.forme)) etat.forme = 'potion';
 if (!VERSIONS.some((v) => v[0] === etat.version)) etat.version = '';
+if (!AFFICHAGES.some((a) => a[0] === etat.affichage)) etat.affichage = 'application';
 if (!(Number.isInteger(etat.quantite) && etat.quantite >= 1 && etat.quantite <= 999)) etat.quantite = 3;
 function noter() {
   try { localStorage.setItem('etat', JSON.stringify(etat)); } catch (e) { /* mémoire pleine : on continue sans garder */ }
@@ -89,41 +90,48 @@ function ligne(balise, classe, id, titre, texte) {
   e.appendChild(t);
   return Catalogue.lier(e, id);
 }
+/** Toucher une case ouvre la fiche de l'objet qu'elle montre à cet instant. */
+function lierTous(b, ids) {
+  Catalogue.lier(b, ids[0]);
+  return Catalogue.tourner(b, ids, (id) => Catalogue.lier(b, id));
+}
 /** Une case de l'alambic, posée à la place qu'elle a dans le jeu (positions en pixels du jeu). */
-function caseAlambic(id, x, y, titre) {
+function caseAlambic(ids, x, y, titre) {
+  const id = ids[0];
   const b = creer('button', 'case');
   b.type = 'button';
   b.style.left = 100 * (x - 13) / 114 + '%';
   b.style.top = 100 * (y - 12) / 69 + '%';
   b.appendChild(vignette(id));
-  b.setAttribute('aria-label', titre + ' : ' + nom(id));
-  return Catalogue.lier(b, id);
+  b.setAttribute('aria-label', titre + ' : ' + noms(ids));
+  return lierTous(b, ids);
 }
 /** Le menu de l'alambic, rempli pour une étape. */
-function alambic(base, ingredient) {
+function alambic(base, ingredients) {
   const cadre = creer('div', 'alambic'), dessin = creer('div', 'menu');
-  dessin.appendChild(caseAlambic('blaze_powder', 17, 17, 'Combustible'));
-  dessin.appendChild(caseAlambic(ingredient, 79, 17, 'Ingrédient'));
-  [[56, 51], [79, 58], [102, 51]].forEach((p, i) => dessin.appendChild(caseAlambic(base, p[0], p[1], 'Fiole ' + (i + 1))));
+  dessin.appendChild(caseAlambic(['blaze_powder'], 17, 17, 'Combustible'));
+  dessin.appendChild(caseAlambic(ingredients, 79, 17, 'Ingrédient'));
+  [[56, 51], [79, 58], [102, 51]].forEach((p, i) => dessin.appendChild(caseAlambic([base], p[0], p[1], 'Fiole ' + (i + 1))));
   cadre.appendChild(dessin);
   return cadre;
 }
 /** Une case arrondie, comme dans les recettes du catalogue. */
-function caseRecette(id, titre, nombre) {
+function caseRecette(ids, titre, nombre) {
+  const id = ids[0];
   const b = creer('button', 'case-recette');
   b.type = 'button';
   b.appendChild(vignette(id));
   if (nombre > 1) b.appendChild(creer('b', '', String(nombre)));
-  b.setAttribute('aria-label', titre + ' : ' + (nombre > 1 ? nombre + ' × ' : '') + nom(id));
-  return Catalogue.lier(b, id);
+  b.setAttribute('aria-label', titre + ' : ' + (nombre > 1 ? nombre + ' × ' : '') + noms(ids));
+  return lierTous(b, ids);
 }
 /** Une étape dans le style de l'application : ingrédient et fioles, alambic, résultat. */
-function recette(base, ingredient, donne) {
+function recette(base, ingredients, donne) {
   const cadre = creer('div', 'recette'), entree = creer('div', 'entree');
   const fleche = () => { const f = creer('span', 'vers', '→'); f.setAttribute('aria-hidden', 'true'); return f; };
-  entree.appendChild(caseRecette(ingredient, 'Ingrédient', 1));
-  entree.appendChild(caseRecette(base, 'Fioles', FIOLES));
-  [entree, fleche(), caseRecette('brewing_stand', 'Appareil', 1), fleche(), caseRecette(donne, 'Résultat', FIOLES)].forEach((e) => cadre.appendChild(e));
+  entree.appendChild(caseRecette(ingredients, 'Ingrédient', 1));
+  entree.appendChild(caseRecette([base], 'Fioles', FIOLES));
+  [entree, fleche(), caseRecette(['brewing_stand'], 'Appareil', 1), fleche(), caseRecette([donne], 'Résultat', FIOLES)].forEach((e) => cadre.appendChild(e));
   cadre.lastChild.classList.add('obtenu');
   return cadre;
 }
@@ -191,17 +199,26 @@ function afficher() {
   $('besoins').textContent = '';
   $('besoins').appendChild(ligne('li', '', DEPART, '', b.fioles + ' × ' + nom(DEPART)));
   b.ingredients.forEach((x) => $('besoins').appendChild(ligne('li', '', x.ids[0], '', x.nombre + ' × ' + noms(x.ids))));
+  Array.from($('besoins').children).slice(1).forEach((li, i) => lierTous(li, b.ingredients[i].ids));
   const aussi = b.ingredients.some((x) => x.ids[0] === 'blaze_powder');
   $('besoins').appendChild(ligne('li', '', 'blaze_powder', aussi ? 'En plus, comme combustible' : 'Comme combustible', b.blaze + ' × ' + nom('blaze_powder')));
   $('duree').textContent = 'Une poudre de blaze suffit pour ' + UTILISATIONS + ' étapes d\'alambic. Avec un seul alambic, comptez ' + temps(b.secondes) + '.';
 
+  $('affichages').textContent = '';
+  AFFICHAGES.forEach((x, i) => {
+    const b = creer('button', '', x[1]);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(x[0] === etat.affichage));
+    b.onclick = () => { etat.affichage = x[0]; noter(); afficher(); Page.focus($('affichages').children[i]); };
+    $('affichages').appendChild(b);
+  });
   $('etapes').textContent = '';
   let avant = DEPART;
   chemin.forEach((e, i) => {
     const li = creer('li', 'carte');
     li.appendChild(creer('div', 'tete', 'Étape ' + (i + 1)));
-    const jeu = AFFICHAGE === 'jeu';
-    li.appendChild(jeu ? alambic(avant, e.ingredients[0]) : recette(avant, e.ingredients[0], e.donne));
+    const jeu = etat.affichage === 'jeu';
+    li.appendChild(jeu ? alambic(avant, e.ingredients) : recette(avant, e.ingredients, e.donne));
     const legende = creer('p', 'legende');
     legende.appendChild(creer('strong', '', noms(e.ingredients)));
     legende.appendChild(creer('span', '', ' sur ' + FIOLES + ' × ' + nom(avant)));

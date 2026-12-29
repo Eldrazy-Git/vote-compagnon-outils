@@ -2,7 +2,7 @@
   "$schema": "../../schema/tool.schema.json",
   "id": "portail-nether",
   "nom": "Nether et chunks à slimes",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "auteur": "MC - Vote Compagnon",
   "description": "Convertit les coordonnées entre l'Overworld et le Nether, et trouve les chunks à slimes à partir de la seed du monde.",
   "api": 1,

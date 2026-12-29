@@ -5,6 +5,7 @@
    Catalogue.anglais()               vrai si les noms sont en anglais (à lire après items())
    Catalogue.nom(id, secours)        nom d'un objet, ou [secours] s'il est inconnu
    Catalogue.lier(element, id, …)    toucher [element] ouvre la fiche ; [actions] : [{ texte, faire }] ajoute des boutons
+   Catalogue.tourner(element, ids, quand)  fait défiler dans [element] les images de tous les objets acceptés ; [quand] reçoit l'objet montré
    La langue se choisit dans le menu de l'application. Avec une version qui ne le propose pas encore, un élément de
    classe « langue » reçoit ce choix. À charger avant script.js. */
 
@@ -13,7 +14,7 @@ const Catalogue = (() => {
     table: 'Établi', four: 'Four', haut_fourneau: 'Haut fourneau', fumoir: 'Fumoir', feu_de_camp: 'Feu de camp',
     tailleur_de_pierre: 'Tailleur de pierre', forge: 'Table de forge', alambic: 'Alambic',
   };
-  const RECETTES_VUES = 4, UTILISATIONS_VUES = 24;
+  const RECETTES_VUES = 4, UTILISATIONS_VUES = 24, ROTATION = 2000;   // rotation : même durée que dans le catalogue
   const objets = {};
   let langue = 'fr', langueCatalogue = null, ouvrable = false, chargement = null, recettes = null, utilisations = null;
 
@@ -104,23 +105,48 @@ const Catalogue = (() => {
 
   let boite = null, actionsDe = {}, ensuite = null;
 
+  /** Met l'image d'un objet ; à défaut celle de l'objet de base, sinon rien. */
+  function mettre(i, id) {
+    const reste = [id, id.split('.')[0]];
+    i.style.visibility = '';
+    i.onerror = () => { if (reste.length) i.src = '/catalogue/images/' + reste.shift() + '.png'; else i.style.visibility = 'hidden'; };
+    i.onerror();
+  }
   function image(id) {
-    const i = creer('img'), reste = [id, id.split('.')[0]];
+    const i = creer('img');
     i.alt = '';
     i.loading = 'lazy';
-    i.onerror = () => { if (reste.length) i.src = '/catalogue/images/' + reste.shift() + '.png'; else i.remove(); };
-    i.onerror();
+    mettre(i, id);
     return i;
+  }
+
+  /* Une case qui accepte plusieurs objets les montre l'un après l'autre. Une seule minuterie : les cases restent ensemble. */
+  let tournants = [], minuterie = 0;
+  function tourner(element, ids, quand) {
+    const bons = ids.filter(connu);
+    if (bons.length < 2) return element;
+    const i = element.querySelector('img') || element.insertBefore(image(bons[0]), element.firstChild);
+    let n = 0;
+    mettre(i, bons[0]);
+    if (quand) quand(bons[0]);
+    tournants.push({ i, suivant: () => { n = (n + 1) % bons.length; mettre(i, bons[n]); if (quand) quand(bons[n]); } });
+    if (!minuterie) minuterie = setInterval(() => {
+      tournants = tournants.filter((t) => t.i.isConnected);
+      if (!document.hidden) tournants.forEach((t) => t.suivant());
+      if (!tournants.length) { clearInterval(minuterie); minuterie = 0; }
+    }, ROTATION);
+    return element;
   }
   /** Une case d'objet ; [ids] : tous ceux que la recette accepte. */
   function caseObjet(ids, nombre) {
     if (!ids || !ids.length) return creer('span', 'fo-case fo-vide');
     const b = creer('button', 'fo-case');
-    b.appendChild(image(ids[0]));
+    let montre = ids[0];
+    b.appendChild(image(montre));
     b.setAttribute('aria-label', nom(ids[0]) + (ids.length > 1 ? ', ou ' + (ids.length - 1) + ' autres' : '') + (nombre > 1 ? ', ' + nombre : ''));
-    if (nombre > 1 || ids.length > 1) b.appendChild(creer('b', '', nombre > 1 ? String(nombre) : 'ou…'));
-    b.onclick = () => ouvrir(ids[0]);
-    return b;
+    if (nombre > 1) b.appendChild(creer('b', '', String(nombre)));
+    b.onclick = () => ouvrir(montre);
+    return tourner(b, ids, (id) => { montre = id; });
   }
   function recette(r, id) {
     const li = creer('li', 'fo-recette'), ligne = creer('div', 'fo-ligne'), entree = creer('div', r.type === 'table' ? 'fo-grille' : 'fo-suite');
@@ -134,7 +160,7 @@ const Catalogue = (() => {
     const choix = cases.filter((c) => c && c.length > 1).map((c) => c.map((x) => nom(x)).join(', '));
     choix.filter((t, i) => choix.indexOf(t) === i).forEach((t) => {
       const d = creer('details');
-      d.appendChild(creer('summary', '', 'Objets possibles dans la case « ou… »'));
+      d.appendChild(creer('summary', '', 'Voir tous les objets possibles'));
       d.appendChild(creer('p', '', t));
       li.appendChild(d);
     });
@@ -259,5 +285,5 @@ const Catalogue = (() => {
     return element;
   }
 
-  return { items, nom, connu, lier, anglais: () => langue === 'en' };
+  return { items, nom, connu, lier, tourner, anglais: () => langue === 'en' };
 })();

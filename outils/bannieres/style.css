@@ -22,8 +22,8 @@ canvas { display: block; image-rendering: pixelated; border-radius: 2px; }
 .brouillon canvas { width: 30px; height: 60px; }
 .brouillon small { display: block; font-weight: 400; overflow-wrap: break-word; }
 .cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; }
-.cartes button { min-width: 0; padding: 12px 4px; background: var(--carte); font-size: 15px; line-height: 1.25; overflow-wrap: break-word; }
-.cartes canvas { width: 60px; height: 120px; margin: 0 auto 8px; }
+.cartes button { display: flex; flex-direction: column; justify-content: flex-start; align-items: center; min-width: 0; padding: 12px 4px; background: var(--carte); font-size: 15px; line-height: 1.25; overflow-wrap: break-word; }
+.cartes canvas { flex: none; width: 60px; height: 120px; margin: 0 auto 8px; }
 
 /* Modèles */
 #genres { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5em, 1fr)); gap: 8px; margin-bottom: 16px; }

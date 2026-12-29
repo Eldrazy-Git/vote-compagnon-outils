@@ -28,12 +28,20 @@
   </section>
 
   <section id="slimes" hidden>
+    <label for="edition">Édition de Minecraft</label>
+    <select id="edition" aria-describedby="aide-edition">
+      <option value="java">Java (ordinateur)</option>
+      <option value="bedrock">Bedrock (mobile, console)</option>
+    </select>
+    <p id="aide-edition" class="discret"></p>
+    <div id="zone-seed">
     <label for="seed">Seed du monde</label>
     <input id="seed" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" aria-describedby="aide-seed">
     <p id="aide-seed" class="discret">Elle s'affiche en jeu avec la commande /seed. Sur un serveur, demandez-la à l'administrateur.</p>
     <div id="photo" hidden>
       <button id="prendre" type="button">Lire la seed sur une photo</button>
       <input id="fichier" type="file" accept="image/*" hidden>
+    </div>
     </div>
 
     <div id="carte-slimes" hidden>
@@ -53,7 +61,8 @@
       <button id="recentrer" type="button">Revenir à ma position</button>
       <h2>Les plus proches de vous</h2>
       <ol id="proches"></ol>
-      <p class="discret">Dans ces chunks, les slimes apparaissent sous la hauteur Y 40, même à la lumière. Un chunk mesure 16 × 16 blocs. Cette carte vaut pour Minecraft Java.</p>
+      <p class="discret">Un chunk mesure 16 × 16 blocs.</p>
+      <p id="note-java" class="discret">Les slimes y apparaissent sous la hauteur Y 40, même à la lumière. Sur un serveur, la carte peut être fausse si l'administrateur a changé l'emplacement des slimes (réglage « seed-slime »).</p>
     </div>
   </section>
 </main>

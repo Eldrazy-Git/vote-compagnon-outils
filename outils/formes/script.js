@@ -57,6 +57,7 @@ Object.keys(CHAMPS).forEach((f) => {
 });
 etat.epaisseur = borner(EPAISSEUR, etat, Number.isInteger(etat.epaisseur) ? etat.epaisseur : 1);
 etat.couche = Number.isInteger(etat.couche) ? etat.couche : 0;
+if (etat.vue !== 'plan') etat.vue = 'couches';     // en volume : vue de côté ou plan, jamais les deux
 
 const faites = lire('faites');   // couches cochées de chaque forme : { signature: [numéros] }
 let resultat = null;             // dernier calcul
@@ -174,11 +175,29 @@ function recalculer() {
   const t = tailleReelle();
   $('taille').textContent = 'Taille au sol : ' + t.l + ' × ' + t.p + (estPlate() ? '' : ', hauteur : ' + resultat.h);
   $('couches').hidden = $('suivi').hidden = estPlate();
+  choisirVue();
   $('curseur').max = resultat.h;
   const milieu = (n) => (n % 2 ? 1 : 2), n = milieu(resultat.l) * milieu(resultat.p);
   $('centre').textContent = n === 1 ? 'Centre : 1 bloc' : 'Centre : entre ' + n + ' blocs';
   if (!estPlate()) calculerProfil();
   preparerListe();
+  regler(0);
+  afficherCouche();
+}
+
+/** Montre la vue de côté ou le plan ; une forme à plat n'a que le plan. */
+function choisirVue() {
+  const plan = estPlate() || etat.vue === 'plan';
+  $('cote').hidden = plan;
+  $('dessus-plan').hidden = !plan;
+  $('titre-plan').hidden = !estPlate();                 // en volume, le numéro de la couche est écrit juste au-dessus
+  $('voir-couches').setAttribute('aria-pressed', String(!plan));
+  $('voir-plan').setAttribute('aria-pressed', String(plan));
+}
+/** Une vue cachée n'a pas de taille : elle est redessinée en apparaissant. */
+function changerVue(vue) {
+  etat.vue = vue;
+  choisirVue();
   regler(0);
   afficherCouche();
 }
@@ -212,7 +231,6 @@ function afficherCouche() {
     $('dessus').disabled = y === resultat.h - 1;
     afficherSuivi();
   }
-  $('titre-plan').textContent = estPlate() ? 'Plan vu de dessus' : 'Plan de la couche ' + (y + 1) + ', vu de dessus';
   $('plan').setAttribute('aria-label', (estPlate() ? 'Plan' : 'Plan de la couche ' + (y + 1)) + ' : ' + blocs(n));
   dessiner();
 }
@@ -403,6 +421,8 @@ $('forme').onchange = () => { etat.forme = $('forme').value; etat.couche = 0; af
 $('pleine').onclick = () => { etat.creuse = false; afficherParoi(); recalculer(); };
 $('creuse').onclick = () => { etat.creuse = true; afficherParoi(); recalculer(); };
 $('ouverte').onchange = () => { etat.ouverte = $('ouverte').checked; recalculer(); };
+$('voir-couches').onclick = () => changerVue('couches');
+$('voir-plan').onclick = () => changerVue('plan');
 $('dessous').onclick = () => allerA(etat.couche - 1);
 $('dessus').onclick = () => allerA(etat.couche + 1);
 $('curseur').oninput = () => allerA(Number($('curseur').value) - 1);
@@ -439,9 +459,10 @@ $('vue').onkeydown = (e) => { const k = { '+': 1.5, '-': 1 / 1.5 }[e.key]; if (k
 $('entier').onclick = () => { regler(0); dessiner(); };
 $('vue').onscroll = () => requestAnimationFrame(dessiner);
 let largeurVue = 0;
+const largeurVisible = () => $('vue').clientWidth || $('profil').clientWidth;
 window.onresize = () => {        // rotation du téléphone, pas l'ouverture du clavier
-  if ($('vue').clientWidth === largeurVue) return;
-  largeurVue = $('vue').clientWidth;
+  if (largeurVisible() === largeurVue) return;
+  largeurVue = largeurVisible();
   regler(0);
   dessiner();
   if (!estPlate()) dessinerProfil(cochees());
@@ -450,4 +471,4 @@ window.onresize = () => {        // rotation du téléphone, pas l'ouverture du 
 $('paroi').appendChild(champ(EPAISSEUR, etat, bientot));
 afficherChamps();
 recalculer();
-largeurVue = $('vue').clientWidth;
+largeurVue = largeurVisible();

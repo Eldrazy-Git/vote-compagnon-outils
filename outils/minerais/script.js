@@ -100,16 +100,23 @@ function afficherMinerai() {
 }
 
 /** La hauteur est verticale, comme dans le jeu. */
-const HAUT = 400, MARGE = 10, GAUCHE = 48;
+const HAUT = 200, MARGE = 9;
 let versY = null, repere = null;
 function tracer(m, z) {
-  const boite = $('graphique'), monde = MONDES[m.monde], large = Math.max(200, boite.clientWidth - 24);
+  const boite = $('graphique'), monde = MONDES[m.monde], large = Math.max(200, boite.clientWidth - 16);
   // Un peu de place autour du minerai, sans sortir du monde
   const min = Math.max(monde.bas, z.mini - 16), max = Math.min(monde.haut, z.maxi + 16), max1 = Math.max.apply(null, z.parts);
   const py = (y) => MARGE + (max - y) / (max - min) * (HAUT - 2 * MARGE);
   versY = (p) => Math.max(min, Math.min(max, Math.round(max - (p - MARGE) / (HAUT - 2 * MARGE) * (max - min))));
   const svg = dessiner('svg', { viewBox: '0 0 ' + large + ' ' + HAUT, role: 'img', 'aria-label': 'Répartition : ' + m.nom + ', le plus fréquent à Y ' + meilleure(z, Infinity).y });
-  const pas = [8, 16, 32, 64].find((p) => (max - min) / p <= 9) || 64;
+  // Place des nombres : elle dépend de la taille de texte choisie sur le téléphone
+  const essai = dessiner('text', {}, '\u2212888');
+  svg.appendChild(essai);
+  boite.textContent = '';
+  boite.appendChild(svg);
+  const GAUCHE = Math.ceil(essai.getBBox().width) + 8;
+  essai.remove();
+  const pas = [8, 16, 32, 64].find((p) => (max - min) / p <= 5) || 64;
   for (let y = Math.ceil(min / pas) * pas; y <= max; y += pas) {
     svg.appendChild(dessiner('line', { class: 'grille', x1: GAUCHE, x2: large, y1: py(y), y2: py(y) }));
     svg.appendChild(dessiner('text', { x: GAUCHE - 6, y: py(y) + 5, 'text-anchor': 'end' }, h(y)));

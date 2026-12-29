@@ -72,12 +72,14 @@ function vignette(id) {
   v.appendChild(i);
   return v;
 }
-function bouton(e, id, texte, aide) {
-  const t = creer('span', '', texte);
+/** [ids] : tous les objets possibles, montrés l'un après l'autre. */
+function bouton(e, id, texte, aide, ids) {
+  const t = creer('span', '', texte), v = vignette(id);
   e.textContent = '';
   if (aide) t.appendChild(creer('small', '', aide));
-  e.appendChild(vignette(id));
+  e.appendChild(v);
   e.appendChild(t);
+  if (ids) Catalogue.tourner(v, ids);
 }
 const milliers = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u202f');
 const pluriel = (n, un, des) => milliers(n) + '\u00a0' + (n > 1 ? des : un);
@@ -138,7 +140,7 @@ function afficher() {
     groupes = meilleur.groupes;
     const c = meilleur.combustible;
     bouton($('combustible'), c.image, 'Combustible\u00a0: ' + quantiteDe(meilleur.total, c) + piles(meilleur.total, PILES[c.image]),
-      (etat.combustible ? '' : 'Le plus économique\u00a0: ') + perdu(meilleur.perte) + '. Toucher pour changer.');
+      (etat.combustible ? '' : 'Le plus économique\u00a0: ') + perdu(meilleur.perte) + '. Toucher pour changer.', c.items);
     afficherListe(tous, auto);
   }
   $('duree').textContent = 'en ';
@@ -167,19 +169,19 @@ function afficher() {
 function afficherListe(resultats, auto) {
   $('aide-combustible').textContent = 'Pour ' + milliers(etat.quantite) + ' × ' + nom(etat.objet) + '. Du plus économique au moins économique.';
   $('liste').textContent = '';
-  const ajouter = (id, image, texte, aide) => {
+  const ajouter = (id, image, texte, aide, ids) => {
     const li = creer('li'), b = creer('button', 'choix-objet');
     b.type = 'button';
-    bouton(b, image, texte, aide);
+    bouton(b, image, texte, aide, ids);
     b.setAttribute('aria-pressed', String(etat.combustible === id));
     b.onclick = () => { etat.combustible = id; $('choisir-combustible').close(); afficher(); };
     li.appendChild(b);
     $('liste').appendChild(li);
     return li;
   };
-  ajouter('', auto.combustible.image, 'Choix automatique', 'Le plus économique des combustibles courants\u00a0: ' + quantiteDe(auto.total, auto.combustible));
+  ajouter('', auto.combustible.image, 'Choix automatique', 'Le plus économique des combustibles courants\u00a0: ' + quantiteDe(auto.total, auto.combustible), auto.combustible.items);
   resultats.forEach((r) => {
-    const c = r.combustible, li = ajouter(c.id, c.image, quantiteDe(r.total, c) + piles(r.total, PILES[c.image]), perdu(r.perte).replace(/^./, (x) => x.toUpperCase()));
+    const c = r.combustible, li = ajouter(c.id, c.image, quantiteDe(r.total, c) + piles(r.total, PILES[c.image]), perdu(r.perte).replace(/^./, (x) => x.toUpperCase()), c.items);
     if (c.items.length < 3) return;      // un ou deux objets : leur nom est déjà écrit
     const d = creer('details'), tous = creer('div', 'famille');
     d.appendChild(creer('summary', '', 'Voir les ' + c.items.length + ' objets possibles'));

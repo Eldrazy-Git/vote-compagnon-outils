@@ -8,7 +8,7 @@ const LIMITE = 29999999;          // bord du monde, en blocs
 function lire() {
   try { return JSON.parse(localStorage.getItem('etat')) || {}; } catch (e) { return {}; }
 }
-const etat = lire();              // { onglet, sens, x, z, seed, px, pz }
+const etat = lire();              // { onglet, sens, x, z, edition, seed, px, pz }
 const position = (n, defaut) => (Number.isInteger(n) && Math.abs(n) <= LIMITE ? n : defaut);
 etat.x = position(etat.x, 800);
 etat.z = position(etat.z, -240);
@@ -16,6 +16,7 @@ etat.px = position(etat.px, 0);
 etat.pz = position(etat.pz, 0);
 if (etat.sens !== 'overworld') etat.sens = 'nether';
 if (typeof etat.seed !== 'string') etat.seed = '';
+if (etat.edition !== 'bedrock') etat.edition = 'java';
 function noter() {
   try { localStorage.setItem('etat', JSON.stringify(etat)); } catch (e) { /* mémoire pleine : on continue sans garder */ }
 }
@@ -56,25 +57,32 @@ const COTE_MIN = 9, COTE_MAX = 64;
 let seed = null;                  // seed comprise par le jeu
 let vue = { x: 0, z: 0, cote: 22 }; // bloc au centre de la carte, et taille d'un chunk à l'écran
 let choisi = null;                // chunk touché
-const connus = new Map();         // chunks déjà calculés pour cette seed
+const connus = new Map();         // chunks déjà calculés pour cette édition et cette seed
+const pret = () => etat.edition === 'bedrock' || seed !== null;
 
 function slime(x, z) {
   const cle = x + ',' + z;
   if (!connus.has(cle)) {
     if (connus.size > 20000) connus.clear();
-    connus.set(cle, Slimes.estUn(seed, x, z));
+    connus.set(cle, Slimes.estUn(etat.edition, seed, x, z));
   }
   return connus.get(cle);
 }
 function changerSeed() {
   const nouvelle = Slimes.lireSeed(etat.seed);
-  if (nouvelle !== seed) connus.clear();
+  const bedrock = etat.edition === 'bedrock';
+  connus.clear();
   seed = nouvelle;
-  $('carte-slimes').hidden = seed === null;
-  const nombre = /^\s*[+-]?\d+\s*$/.test(etat.seed);
+  $('edition').value = etat.edition;
+  $('zone-seed').hidden = bedrock;
+  $('aide-edition').textContent = bedrock ? 'Dans Bedrock, la seed ne compte pas : les chunks à slimes sont aux mêmes endroits dans tous les mondes.'
+    : 'Pour une même seed, les chunks à slimes sont aux mêmes endroits dans toutes les versions de Java.';
+  $('note-java').hidden = bedrock;
+  $('carte-slimes').hidden = !pret();
+  const nombre = /\d/.test(etat.seed) && !/[a-z]/i.test(etat.seed.replace(/^[^\d[\]]*:/, ''));
   $('aide-seed').textContent = seed === null ? 'Elle s\'affiche en jeu avec la commande /seed. Sur un serveur, demandez-la à l\'administrateur.'
-    : nombre && String(seed) === etat.seed.trim().replace('+', '') ? 'Seed enregistrée.' : 'Ce texte correspond à la seed ' + seed + '.';
-  if (seed !== null) recentrer();
+    : nombre ? 'Seed utilisée : ' + seed + '.' : 'Ce texte correspond à la seed ' + seed + '.';
+  if (pret()) recentrer();
 }
 function recentrer() {
   vue.x = etat.px;
@@ -85,7 +93,7 @@ function recentrer() {
 }
 function afficherProches() {
   $('proches').textContent = '';
-  Slimes.proches(seed, etat.px, etat.pz, 6).forEach((c) => {
+  Slimes.proches(etat.edition, seed, etat.px, etat.pz, 6).forEach((c) => {
     const li = creer('li'), b = creer('button');
     b.type = 'button';
     b.appendChild(creer('span', 'X\u00a0' + ecrire(c.x * 16 + 8) + '  Z\u00a0' + ecrire(c.z * 16 + 8)));
@@ -97,7 +105,7 @@ function afficherProches() {
 }
 function afficherCarte() {
   const c = $('plan'), g = c.getContext('2d'), dpr = window.devicePixelRatio || 1, l = c.clientWidth, h = c.clientHeight;
-  if (!l || seed === null) return;
+  if (!l || !pret()) return;
   if (c.width !== Math.round(l * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(l * dpr); c.height = Math.round(h * dpr); }
   const styles = getComputedStyle(document.documentElement), couleur = (nom) => styles.getPropertyValue('--' + nom).trim(), k = vue.cote;
   const px = (x) => Math.round((l / 2 + (x - vue.x / 16) * k) * dpr), pz = (z) => Math.round((h / 2 + (z - vue.z / 16) * k) * dpr);
@@ -281,6 +289,7 @@ champ('x', 'x', calculer);
 champ('z', 'z', calculer);
 champ('px', 'px', recentrer);
 champ('pz', 'pz', recentrer);
+$('edition').onchange = () => { etat.edition = $('edition').value; noter(); changerSeed(); };
 $('seed').value = etat.seed;
 $('seed').oninput = () => { etat.seed = $('seed').value; noter(); changerSeed(); };
 addEventListener('resize', () => { if (photo && $('lecture').open) dessinerPhoto(); else afficherCarte(); });

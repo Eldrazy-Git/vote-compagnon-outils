@@ -45,14 +45,10 @@
   </section>
 
   <div id="couches">
-    <h2>Couche par couche</h2>
-    <p class="discret">Construisez du bas vers le haut, une couche de 1 bloc de haut à la fois. Voici la forme vue de côté : touchez-la pour choisir une couche.</p>
-    <canvas id="profil" role="img"></canvas>
-    <ul class="legende">
-      <li><i class="bloc"></i>Couche choisie</li>
-      <li><i class="centre"></i>Couches terminées</li>
-      <li><i class="reste"></i>Couches à faire</li>
-    </ul>
+    <div class="choix" role="group" aria-label="Affichage">
+      <button id="voir-couches" type="button">Couche par couche</button>
+      <button id="voir-plan" type="button">Plan de la couche</button>
+    </div>
     <div class="couche">
       <button id="dessous" type="button" aria-label="Couche en dessous"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
       <div id="titre-couche" role="status"></div>
@@ -61,7 +57,18 @@
     <input id="curseur" type="range" min="1" value="1" aria-label="Numéro de la couche">
   </div>
 
-  <h2 id="titre-plan"></h2>
+  <div id="cote">
+    <p class="discret">Forme vue de côté, à construire de bas en haut. Touchez une couche pour la choisir.</p>
+    <canvas id="profil" role="img"></canvas>
+    <ul class="legende">
+      <li><i class="bloc"></i>Choisie</li>
+      <li><i class="centre"></i>Terminées</li>
+      <li><i class="reste"></i>À faire</li>
+    </ul>
+  </div>
+
+  <div id="dessus-plan">
+  <h2 id="titre-plan">Plan vu de dessus</h2>
   <div id="vue" tabindex="0" aria-label="Plan vu de dessus">
     <div id="espace"><canvas id="plan" role="img"></canvas></div>
   </div>
@@ -73,6 +80,7 @@
     <li id="legende-dessous"><i class="sous"></i><span></span></li>
     <li id="legende-traits"><i class="trait"></i>Trait épais tous les 5 blocs</li>
   </ul>
+  </div>
 
   <section id="suivi">
     <label class="case carte"><input id="faite" type="checkbox"><span id="texte-faite"></span></label>

@@ -39,8 +39,10 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 #vue { touch-action: pan-x pan-y; }
 #aide-zoom { margin: 8px 0; }
 #entier { width: 100%; }
+#cote .legende { grid-template-columns: repeat(auto-fit, minmax(6em, 1fr)); }
+#couches .choix { margin: 16px 0 8px; }
 #profil { display: block; width: 100%; border-radius: 12px; background: var(--case); border: 1px solid var(--ligne); cursor: pointer; }
-.legende { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 4px 12px; margin: 12px 0; padding: 0; list-style: none; font-size: 15px; }
+.legende { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 12px; margin: 8px 0; padding: 0; list-style: none; font-size: 15px; }
 .legende li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; align-items: center; }
 .legende i { height: 18px; border-radius: 3px; }
 .bloc { background: var(--accent); }
