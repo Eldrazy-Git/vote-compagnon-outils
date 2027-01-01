@@ -22,7 +22,7 @@
     },
     {
       "nom": "Essayer avec le vrai catalogue",
-      "description": "Ouvre les outils dans le navigateur (http://127.0.0.1:8001), avec les objets, images et recettes d'alambic et de cuisson de l'application.",
+      "description": "Ouvre les outils dans le navigateur (http://127.0.0.1:8001), avec les objets, images et recettes d'alambic et de cuisson du catalogue (projet catalogue-tools).",
       "commande": "python scripts/essai_complet.py 8001",
       "dossier": "."
     }

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Comme « outils.py servir », mais avec le vrai catalogue de l'application.
+"""Comme « outils.py servir », mais avec le vrai catalogue, celui que l'application télécharge.
 
   python scripts/essai_complet.py [port] [clair] [anglais]
 
-Lit ../vote-compagnon sans rien y modifier. « clair » : essai avec un thème clair. « anglais » : comme si le catalogue était en anglais.
+Lit ../catalogue-tools/output sans rien y modifier. « clair » : essai avec un thème clair. « anglais » : comme si le catalogue était en anglais.
 """
 import functools, http.server, json, re, sys
 from urllib.parse import urlsplit
@@ -11,9 +11,7 @@ from urllib.parse import urlsplit
 sys.dont_write_bytecode = True   # pas de dossier __pycache__ dans le projet
 import outils
 
-APPLI = outils.RACINE.parent / "vote-compagnon" / "app" / "src" / "main"
-COMMUN = APPLI / "assets" / "common"
-CONVERSION = APPLI / "java" / "fr" / "lacitadelle" / "votecompagnon" / "tools" / "ToolCatalogue.kt"
+COMMUN = outils.RACINE.parent / "catalogue-tools" / "output" / "assets" / "common"
 ID = re.compile(r"minecraft:([a-z0-9_]+)(?:\[(?:minecraft:)?([a-z0-9_]+)(?:=\d+)?]|#([a-z0-9_]+))?")
 CUISSONS = {"smelting": "four", "blasting": "haut_fourneau", "smoking": "fumoir", "campfire_cooking": "feu_de_camp"}
 CLAIR = (":root{color-scheme:light;--fond:#f3ead6;--carte:#fffaf0;--relief:#e6d9bd;--ligne:#cdbd98;--case:#ddd0b2;"
@@ -71,7 +69,7 @@ def recette(j):
 
 
 def catalogue():
-    noms = dict(re.findall(r'"(minecraft:\w+)" to "([^"]+)"', CONVERSION.read_text("utf-8")))
+    noms = {c["id"]: c["nom"] for c in lire("infos.json")["categories"]}
     source = {public(k): v for k, v in lire("index/items.min.json").items() if public(k)}
     items = [{"id": i, "nom": v.get("fr") or v.get("en") or i, "nom_en": v.get("en") or v.get("fr") or i, "categorie": noms.get((v.get("categories") or [None])[0], "Divers"),
               "pile": v.get("stackSize", 64), "durabilite": v.get("maxDurability"), "image": f"/catalogue/images/{i}.png"} for i, v in source.items()]
@@ -89,12 +87,12 @@ def main():
     anglais = "anglais" in arguments
     port = int(next((a for a in arguments if a.isdigit()), 8000))
     if not COMMUN.is_dir():
-        sys.exit(f"Application introuvable : {COMMUN}")
+        sys.exit(f"Catalogue introuvable : {COMMUN}")
     print("Lecture du catalogue…", flush=True)
     items, recettes, icones = catalogue()
     fixes = {"/catalogue/items.json": items, "/catalogue/recettes.json": recettes}
     if anglais:
-        fixes["/catalogue/infos.json"] = {"api": 1, "minecraft": "26.3", "langue": "en", "ouvrir": True, "choixLangue": True, "photo": True}
+        fixes["/catalogue/infos.json"] = {"api": 1, "minecraft": lire("infos.json")["minecraft"], "langue": "en", "ouvrir": True, "choixLangue": True, "photo": True}
     fixes = {k: json.dumps(v, ensure_ascii=False).encode() for k, v in fixes.items()}
 
     class Serveur(outils.Serveur):
