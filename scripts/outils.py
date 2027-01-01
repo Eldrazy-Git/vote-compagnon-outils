@@ -15,7 +15,7 @@ API = 1                                   # version du catalogue servie par l'ap
 TAILLE_MAX, FICHIERS_MAX = 5 * 1024 * 1024, 200
 TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json",
          ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain", ".md": "text/plain"}
-CHAMPS = {"$schema": str, "id": str, "nom": str, "version": str, "auteur": str, "description": str, "icone": str, "api": int, "publie": bool, "retire": bool, "internet": list}
+CHAMPS = {"$schema": str, "id": str, "nom": str, "version": str, "auteur": str, "description": str, "icone": str, "api": int, "publie": bool, "retire": bool, "remplace": int, "internet": list}
 REQUIS = ("id", "nom", "version", "auteur", "description", "api", "publie")
 DOMAINE = re.compile(r"([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}")
 # Code chargé depuis Internet ou fabriqué à la volée : refusé. Tout le code doit être dans le dossier relu.
@@ -79,6 +79,8 @@ def verifier(d):
             err.append(f"« {c} » doit faire entre {lo} et {hi} caractères")
     if not 1 <= fiche["api"] <= API:
         err.append(f"« api » doit être compris entre 1 et {API}")
+    if fiche.get("remplace", 1) < 1:
+        err.append("« remplace » doit être un numéro de version de l'application (version code)")
     net = fiche.get("internet", [])
     permis = set()
     if len(net) > 3:
@@ -160,6 +162,8 @@ def publier(sortie):
         if not f["publie"] and not f.get("retire"):
             continue
         base = {"id": f["id"], "nom": f["nom"], "version": f["version"], "auteur": f["auteur"], "description": f["description"], "api": f["api"], "internet": f.get("internet", []), "retire": f.get("retire", False)}
+        if "remplace" in f:
+            base["remplace"] = f["remplace"]
         if not base["retire"]:
             zip_, icone = f"{f['id']}-{f['version']}.zip", f"{f['id']}-{f['version']}{Path(f.get('icone', 'icone.png')).suffix}"
             with zipfile.ZipFile(sortie / zip_, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:

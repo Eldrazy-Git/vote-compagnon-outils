@@ -15,6 +15,7 @@
     "api": { "type": "integer", "minimum": 1, "description": "Version du catalogue attendue par l'outil." },
     "publie": { "type": "boolean", "description": "false : le dossier reste dans le dépôt mais n'apparaît pas dans l'application." },
     "retire": { "type": "boolean", "default": false, "description": "true : l'application désactive l'outil chez ceux qui l'ont déjà installé." },
+    "remplace": { "type": "integer", "minimum": 1, "description": "Version code de l'application à partir duquel le catalogue fait le travail de l'outil : il n'est plus proposé." },
     "internet": {
       "type": "array", "maxItems": 3, "default": [],
       "items": {

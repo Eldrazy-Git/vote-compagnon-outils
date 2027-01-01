@@ -24,6 +24,7 @@ L'adresse lue par l'application est `https://eldrazy-git.github.io/vote-compagno
 | `version` | À augmenter à chaque changement, sinon l'application ne propose pas la mise à jour |
 | `publie` | `false` : reste dans le dépôt, invisible dans l'application |
 | `retire` | `true` : désactivé chez tous ceux qui l'ont installé |
+| `remplace` | Version code de l'application à partir duquel son catalogue fait le travail de l'outil : il n'est plus proposé, et l'application suggère de le désinstaller. Les versions plus anciennes le proposent toujours |
 | `api` | Version du catalogue attendue (actuellement 1) |
 | `internet` | Domaines contactés, avec la raison affichée à l'utilisateur. Vide : aucun accès |
 
