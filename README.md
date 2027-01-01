@@ -27,6 +27,8 @@ L'adresse lue par l'application est `https://eldrazy-git.github.io/vote-compagno
 | `api` | Version du catalogue attendue (actuellement 1) |
 | `internet` | Domaines contactés, avec la raison affichée à l'utilisateur. Vide : aucun accès |
 
+Pas besoin de déclarer que l'outil lit le catalogue : `publier` le voit dans son code (une adresse `/catalogue/` autre que `infos.json` ou `ouvrir`) et l'écrit dans `index.json` (`catalogue`). L'application télécharge alors le catalogue avec l'outil, après avoir prévenu l'utilisateur.
+
 ### Téléphones anciens
 
 L'application fonctionne dès Android 10, avec un moteur web parfois jamais mis à jour (Chrome 74). Un outil ne doit donc pas utiliser `?.`, `??`, `replaceAll`, `replaceChildren`, `.at()`, ni en CSS `inset`, `aspect-ratio` ou `gap` dans un `display: flex` (`gap` marche dans un `display: grid`).

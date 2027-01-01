@@ -147,6 +147,12 @@ def tout_verifier():
     return fiches
 
 
+def lit_catalogue(d):
+    """L'outil demande items, recettes ou images : l'application télécharge alors le catalogue avec lui."""
+    motif = re.compile(r"/catalogue/(?!infos\.json|ouvrir)")
+    return any(motif.search(f.read_text("utf-8")) for f in fichiers(d) if f.suffix.lower() in (".html", ".css", ".js", ".mjs"))
+
+
 def publier(sortie):
     sortie.mkdir(parents=True, exist_ok=True)
     index = []
@@ -163,7 +169,7 @@ def publier(sortie):
                     z.writestr(i, x.read_bytes())
             octets = (sortie / zip_).read_bytes()
             (sortie / icone).write_bytes((d / f.get("icone", "icone.png")).read_bytes())
-            base.update(zip=zip_, taille=len(octets), sha256=hashlib.sha256(octets).hexdigest(), icone=icone)
+            base.update(zip=zip_, taille=len(octets), sha256=hashlib.sha256(octets).hexdigest(), icone=icone, catalogue=lit_catalogue(d))
         index.append(base)
     (sortie / "index.json").write_text(json.dumps({"format": 1, "outils": index}, ensure_ascii=False, indent=2) + "\n", "utf-8")
     print(f"\n{len(index)} outil(s) dans {sortie / 'index.json'}")
